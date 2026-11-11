@@ -250,6 +250,9 @@ public class ChessClient {
             throw new InvalidParameters("Game ID must be a int, please try again");
         }
         Integer internalGameId = gameIdMapping.get(publicGameId);
+        if (internalGameId == null) {
+            throw new InvalidParameters("Invalid gameID selected");
+        }
 
         try {
             List<GameData> gameDataList = server.listGames(authToken);
