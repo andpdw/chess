@@ -10,7 +10,7 @@ public class LocalDataStorage implements DataStorage {
     private static Map<String, UserData> userDataMap = new HashMap<>();
     private static Map<Integer, GameData> gameDataMap = new HashMap<>();
     private static Map<String, AuthData> authDataMap = new HashMap<>();
-    private int nextGameID = 0;
+    private int nextGameID = 999;
 
     @Override
     public void setUserData(UserData userData) {
