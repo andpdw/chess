@@ -292,6 +292,8 @@ public class ChessClient {
         StringBuilder output = new StringBuilder();
         Integer count = 1;
         Integer countDir = 1;
+        int rowCount = 9;
+        int rowDir = -1;
         List<String> colVal = new ArrayList<>(List.of("h", "g", "f", "e", "d", "c", "b", "a"));
         String boardColor = "\u001b[30;47;1m";
         String endColorCode = "\u001b[0m";
@@ -301,6 +303,8 @@ public class ChessClient {
             count = 8;
             countDir = -1;
             Collections.reverse(colVal);
+            rowCount = 0;
+            rowDir = 1;
         }
 
         //Top row
@@ -314,7 +318,7 @@ public class ChessClient {
         output.append("\n");
 
         for (int y = count; (y > 0 && y < 9); y += countDir) {
-            for (int x = 0; x < 10; x++) {
+            for (int x = rowCount; (x < 10 && x > -1); x+=rowDir) {
                 if (x == 0 || x == 9) {
                     output.append(boardColor);
                     output.append(setSpace(String.valueOf(y)));
