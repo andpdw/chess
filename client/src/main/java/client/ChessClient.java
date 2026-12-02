@@ -5,12 +5,16 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import com.google.gson.Gson;
 import model.*;
+import websocket.NotificationObserver;
+import websocket.NotificationPrinter;
+import websocket.WebSocketFacade;
 
 import java.util.*;
 
 public class ChessClient {
 
     private ServerFacade server;
+    private WebSocketFacade ws;
     private String authToken;
     private Boolean loggedIn = Boolean.FALSE;
     private Map<Integer, Integer> gameIdMapping;
@@ -20,6 +24,8 @@ public class ChessClient {
 
     public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
+        NotificationObserver notificationObserver = new NotificationPrinter();
+        ws = new WebSocketFacade(serverUrl, notificationObserver);
         gameIdMapping = new HashMap<>();
         scannedGames = false;
     }
@@ -59,6 +65,8 @@ public class ChessClient {
                     help();
                 } else if (command.equals("quit")) {
                     break;
+                } else if (command.equals("ws")) {
+                    ws.connect("Test User");
                 } else {
                     System.out.println("Unknown command, please try again or type \"help\" for more options");
                 }

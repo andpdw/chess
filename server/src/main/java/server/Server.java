@@ -1,6 +1,8 @@
 package server;
 
 import com.google.gson.Gson;
+import server.websocket.ConnectionManager;
+import server.websocket.WebSocketHandler;
 import service.AlreadyTakenException;
 import handler.HandlerClass;
 import service.BadRequestException;
@@ -18,12 +20,14 @@ import java.util.Map;
 
 public class Server {
     private HandlerClass handler;
+    private WebSocketHandler webSocketHandler;
     //private LocalDataStorage dataStorage = new LocalDataStorage();
 
     private final Javalin javalin;
 
     public Server() {
         handler = new HandlerClass();
+        webSocketHandler = new WebSocketHandler(new ConnectionManager());
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
 
         // Register your endpoints and exception handlers here.
@@ -34,6 +38,11 @@ public class Server {
         javalin.get("/game", this::listGames);
         javalin.post("/game", this::createGame);
         javalin.put("/game", this::joinGame);
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(webSocketHandler);
+            ws.onMessage(webSocketHandler);
+            ws.onClose(webSocketHandler);
+        });
 
     }
 
