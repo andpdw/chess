@@ -20,7 +20,7 @@ import static java.sql.Statement.RETURN_GENERATED_KEYS;
 import static java.sql.Types.NULL;
 
 public class DatabaseStorage implements DataStorage {
-    private int nextGameID = 999;
+    private int nextGameID = 99;
 
     public DatabaseStorage() {
         try {
