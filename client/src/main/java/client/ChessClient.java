@@ -5,8 +5,6 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import com.google.gson.Gson;
 import model.*;
-import websocket.NotificationObserver;
-import websocket.NotificationPrinter;
 import websocket.NotificationReceiver;
 import websocket.WebSocketFacade;
 

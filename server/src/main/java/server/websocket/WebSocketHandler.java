@@ -2,9 +2,7 @@ package server.websocket;
 
 
 import com.google.gson.Gson;
-import handler.HandlerClass;
 import io.javalin.websocket.*;
-import org.eclipse.jetty.server.Authentication;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
