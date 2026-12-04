@@ -15,17 +15,26 @@ public class ChessClient {
     private ServerFacade server;
     private WebSocketFacade ws;
     private String authToken;
-    private Boolean loggedIn = Boolean.FALSE;
+    private GameState gameState = GameState.LOGGED_OUT;
     private Map<Integer, Integer> gameIdMapping;
     private Integer clientGameIdCount = 1;
     private Boolean scannedGames;
     private String username;
-    String defaultColors = "\u001b[32;40m";
+    private String defaultColors = "\u001b[32;40m";
+    private String playerColor = null;
+    private Integer currentGameId = null;
+
+    public enum GameState {
+        LOGGED_OUT,
+        LOGGED_IN,
+        IN_GAME,
+        OBSERVING
+    }
 
     public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
-        NotificationReceiver notificationReceiver = new NotificationReceiver();
-        ws = new WebSocketFacade(serverUrl, notificationReceiver);
+        NotificationReceiver notificationReceiver = new NotificationReceiver(this);
+        ws = new WebSocketFacade(serverUrl, notificationReceiver, this);
         gameIdMapping = new HashMap<>();
         scannedGames = false;
         username = null;
@@ -62,6 +71,8 @@ public class ChessClient {
                     joinGame(params);
                 } else if (command.equals("observe")) {
                     observeGame(params);
+                } else if (command.equals("move")) {
+                    makeMove(params);
                 } else if (command.equals("help")) {
                     help();
                 } else if (command.equals("quit")) {
@@ -78,8 +89,8 @@ public class ChessClient {
     public void help() {
         String commandColor = "\u001b[32;40m";
         String descriptionColor = "\u001b[31;40m";
-        if (loggedIn) {
-            System.out.print("" +
+        if (gameState == GameState.LOGGED_IN) {
+            System.out.print(
                     commandColor + "\thelp " + descriptionColor + "- list possible commands\n" +
                     commandColor + "\tlogout " + descriptionColor + "- logout of client\n" +
                     commandColor + "\tcreate <NAME> " + descriptionColor + "- create a game\n" +
@@ -87,8 +98,26 @@ public class ChessClient {
                     commandColor + "\tjoin <ID> <WHITE|BLACK> " + descriptionColor + "- join game with id and color\n" +
                     commandColor + "\tobserve <ID> " + descriptionColor + "- observe game with id\n" +
                     defaultColors);
+        } else if (gameState == GameState.IN_GAME) {
+            System.out.print(
+                    commandColor + "\thelp " + descriptionColor + "- list possible commands\n" +
+                    commandColor + "\tredraw " + descriptionColor + "- redraws the chess board\n" +
+                    commandColor + "\tleave " + descriptionColor + "- leaves game game\n" +
+                    commandColor + "\tmove <STARTING POSITION> <ENDING POSITION> " + descriptionColor + "- makes move on the board" +
+                    commandColor + "\tresign " + descriptionColor + "- resigns from the game\n" +
+                    commandColor + "\tmoves <PIECE POSITION> " + descriptionColor + "- shows legal moves for selected piece\n" +
+                    defaultColors
+            );
+        } else if (gameState == GameState.OBSERVING) {
+            System.out.print(
+                    commandColor + "\thelp " + descriptionColor + "- list possible commands\n" +
+                    commandColor + "\tredraw " + descriptionColor + "- redraws the chess board\n" +
+                    commandColor + "\tleave " + descriptionColor + "- leaves game game\n" +
+                    commandColor + "\tmoves <PIECE POSITION> " + descriptionColor + "- shows legal moves for selected piece\n" +
+                    defaultColors
+            );
         } else {
-            System.out.print("" +
+            System.out.print(
                     commandColor + "\thelp " + descriptionColor + "- list possible commands\n" +
                     commandColor + "\tquit " + descriptionColor + "- exit the program\n" +
                     commandColor + "\tlogin <USERNAME> <PASSWORD> " + descriptionColor + "- login to user\n" +
@@ -107,7 +136,7 @@ public class ChessClient {
             UserData userData = new UserData(params[0], params[1], params[2]);
             AuthData authData = server.registerUser(userData);
             authToken = authData.getAuthToken();
-            loggedIn = Boolean.TRUE;
+            gameState = GameState.LOGGED_IN;
             username = params[0];
             System.out.println("Registration successful. Logged in as " + params[0]);
         } catch (ResponseException e) {
@@ -125,7 +154,7 @@ public class ChessClient {
             LoginData loginData = new LoginData(params[0], params[1]);
             AuthData authData = server.loginUser(loginData);
             authToken = authData.getAuthToken();
-            loggedIn = Boolean.TRUE;
+            gameState = GameState.LOGGED_IN;
             System.out.println("Logged in as " + params[0]);
             username = params[0];
         } catch (ResponseException e) {
@@ -138,7 +167,7 @@ public class ChessClient {
 
         try {
             server.logoutUser(authToken);
-            loggedIn = Boolean.FALSE;
+            gameState = GameState.LOGGED_OUT;
             username = null;
             System.out.println("You have been logged out");
         } catch (ResponseException e) {
@@ -211,33 +240,26 @@ public class ChessClient {
         } catch (Exception e) {
             throw new InvalidParameters("Game ID must be a int, please try again");
         }
-        Integer gameID = gameIdMapping.get(publicGameId);
+        Integer gameID = convertId(publicGameId);
         if (gameID == null) {
             throw new InvalidParameters("Could not find a game with that ID");
         }
 
         try {
-            String color = null;
             if (Objects.equals(params[1], "white")) {
-                color = "WHITE";
+                playerColor = "WHITE";
             } else if (Objects.equals(params[1], "black")) {
-                color = "BLACK";
+                playerColor = "BLACK";
             } else {
                 throw new InvalidParameters("Invalid team color, please try again");
             }
-            JoinGameData joinGameData = new JoinGameData(color, gameID);
-            server.joinGame(joinGameData, authToken);
-            ws.connect(authToken, publicGameId, username);
-            List<GameData> gameDataList = server.listGames(authToken);
-            GameData gameData = null;
-            for (GameData game : gameDataList) {
-                if (game.getID() == gameIdMapping.get(gameID)) {
-                    gameData = game;
-                    break;
-                }
-            }
+            JoinGameData joinGameData = new JoinGameData(playerColor, gameID);
             System.out.println("Joining the game");
-            System.out.println(displayBoard(color, gameData));
+            server.joinGame(joinGameData, authToken);
+            gameState = GameState.IN_GAME;
+            ws.connect(authToken, publicGameId, username);
+            currentGameId = gameID;
+            printGame(gameID);
         } catch (ResponseException e) {
             System.out.println(errorJsonToString(e.getMessage()));
         } catch (InvalidParameters e) {
@@ -270,12 +292,34 @@ public class ChessClient {
             for (GameData game : gameDataList) {
                 if (internalGameId == game.getID()) {
                     System.out.println("Observing the following game:");
-                    System.out.println(displayBoard(null, game));
+                    System.out.println(new BoardOutput().displayBoard(null, game));
+                    gameState = GameState.OBSERVING;
                 }
             }
         } catch (ResponseException e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    public void makeMove(String... params) {
+        isPlayingGame();
+        ws.move(currentGameId);
+    }
+
+    public Integer convertId(Integer publicGameId) {
+        return gameIdMapping.get(publicGameId);
+    }
+
+    public void printGame(Integer gameId) {
+        List<GameData> gameDataList = server.listGames(authToken);
+        GameData gameData = null;
+        for (GameData game : gameDataList) {
+            if (game.getID() == gameId) {
+                gameData = game;
+                break;
+            }
+        }
+        System.out.println(new BoardOutput().displayBoard(playerColor, gameData));
     }
 
     public void clear() {
@@ -302,117 +346,21 @@ public class ChessClient {
         return out;
     }
 
-    public String displayBoard(String playerColor, GameData gameData) {
-        StringBuilder output = new StringBuilder();
-        Integer count = 1;
-        Integer countDir = 1;
-        int rowCount = 9;
-        int rowDir = -1;
-        List<String> colVal = new ArrayList<>(List.of("h", "g", "f", "e", "d", "c", "b", "a"));
-        String boardColor = "\u001b[30;47;1m";
-        String endColorCode = "\u001b[0m";
-        BoardSpace currentSpace = BoardSpace.LIGHT;
-
-        if (playerColor == null || playerColor.equals("WHITE")) {
-            count = 8;
-            countDir = -1;
-            Collections.reverse(colVal);
-            rowCount = 0;
-            rowDir = 1;
-        }
-
-        //Top row
-        output.append(boardColor);
-        output.append(setSpace(" "));
-        for (String col : colVal) {
-            output.append(setSpace(col));
-        }
-        output.append(setSpace(" "));
-        output.append(endColorCode);
-        output.append("\n");
-
-        for (int y = count; (y > 0 && y < 9); y += countDir) {
-            for (int x = rowCount; (x < 10 && x > -1); x+=rowDir) {
-                if (x == 0 || x == 9) {
-                    output.append(boardColor);
-                    output.append(setSpace(String.valueOf(y)));
-                    output.append(endColorCode);
-                } else {
-                    ChessPosition pos = new ChessPosition(y, x);
-                    ChessPiece piece = gameData.getGame().getBoard().getPiece(pos);
-                    output.append(setBoardSpace(piece, currentSpace));
-                    currentSpace = swapSpace(currentSpace);
-                }
-            }
-            output.append("\n");
-            currentSpace = swapSpace(currentSpace);
-        }
-
-        //Bottom Row
-        output.append(boardColor);
-        output.append(setSpace(" "));
-        for (String col : colVal) {
-            output.append(setSpace(col));
-        }
-        output.append(setSpace(" "));
-        output.append("\n");
-        output.append(defaultColors);
-
-        return output.toString();
-    }
-
-    public String setSpace(String val) {
-        return " " + val + " ";
-    }
-
-    public String setBoardSpace(ChessPiece piece, BoardSpace space) {
-        String escapeSeq = "\u001b[";
-        String blackForeground = "32;";
-        String whiteForeground = "34;";
-        String darkBackground = "40";
-        String lightBackground = "100";
-
-        String output = escapeSeq;
-
-        if (piece == null || piece.getTeamColor() == ChessGame.TeamColor.WHITE) {
-            output += whiteForeground;
-        } else {
-            output += blackForeground;
-        }
-
-        if (space == BoardSpace.LIGHT) {
-            output += lightBackground + "m";
-        } else {
-            output += darkBackground + "m";
-        }
-
-        if (piece == null) {
-            output += "   ";
-        } else {
-            output += " " + piece + " ";
-        }
-        return output;
-    }
-
-    public BoardSpace swapSpace(BoardSpace current) {
-        if (current == BoardSpace.LIGHT) {
-            return BoardSpace.DARK;
-        } else {
-            return BoardSpace.LIGHT;
-        }
-    }
-
-    public enum BoardSpace {LIGHT, DARK}
-
     public void isLoggedIn() {
-        if (!loggedIn) {
+        if (gameState != GameState.LOGGED_IN) {
             throw new UnauthorizedException("You must be logged in to do that action");
         }
     }
 
     public void isLoggedOut() {
-        if (loggedIn) {
+        if (gameState != GameState.LOGGED_OUT) {
             throw new UnauthorizedException("Action is not accessible while logged in.");
+        }
+    }
+
+    public void isPlayingGame() {
+        if (gameState != GameState.IN_GAME) {
+            throw new UnauthorizedException("Action is only accessible while playing");
         }
     }
 

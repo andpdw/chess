@@ -1,5 +1,6 @@
 package websocket;
 
+import client.ChessClient;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
@@ -11,8 +12,9 @@ public class WebSocketFacade extends Endpoint {
 
     Session session;
     NotificationReceiver notificationReceiver;
+    ChessClient chessClient;
 
-    public WebSocketFacade(String url, NotificationReceiver notificationReceiver) {
+    public WebSocketFacade(String url, NotificationReceiver notificationReceiver, ChessClient chessClient) {
         try {
             url = url.replace("http", "ws");
             URI socketURI = new URI(url + "/ws");
@@ -25,6 +27,8 @@ public class WebSocketFacade extends Endpoint {
                 ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
                 notificationReceiver.notify(serverMessage);
             });
+
+            this.chessClient = chessClient;
         } catch (Exception e) {
             System.out.println("Error in connecting to websocket");
         }
@@ -38,7 +42,16 @@ public class WebSocketFacade extends Endpoint {
     public void connect(String authToken, Integer gameId, String username) {
         try {
             String msg = username + " joined gameId: " + gameId;
-            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameId, username, msg);
+            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, chessClient.convertId(gameId), username, msg);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void move(Integer gameId) {
+        try {
+            var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, gameId);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch (Exception e) {
             System.out.println(e.getMessage());

@@ -11,8 +11,8 @@ import java.util.Objects;
 public class UserGameCommand {
 
     private final CommandType commandType;
-    private final String authToken;
     private final Integer gameID;
+    private String authToken;
     private JoinType joinType;
     private String username;
     private String msg;
@@ -30,6 +30,11 @@ public class UserGameCommand {
         this.joinType = joinType;
         this.username = username;
         this.msg = msg;
+    }
+
+    public UserGameCommand(CommandType commandType, Integer gameID) {
+        this.commandType = commandType;
+        this.gameID = gameID;
     }
 
     public enum CommandType {

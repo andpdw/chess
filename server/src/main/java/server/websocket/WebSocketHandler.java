@@ -3,6 +3,7 @@ package server.websocket;
 
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
+import org.eclipse.jetty.server.Authentication;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
@@ -24,6 +25,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         var connection = new SessionConnection(ctx.session);
         if (userGameCommand.getCommandType() == UserGameCommand.CommandType.CONNECT) {
             join(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
+        } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
+            makeMove(connection, userGameCommand.getGameID());
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
             leave(connection, userGameCommand.getMsg());
         }
@@ -46,5 +49,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         if (gameId != null && msg != null) {
             System.out.println(msg);
         }
+    }
+
+    private void makeMove(Connection connection, Integer gameId) {
+        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, gameId);
+        connections.broadcastGame(gameId, serverMessage, connection);
     }
 }

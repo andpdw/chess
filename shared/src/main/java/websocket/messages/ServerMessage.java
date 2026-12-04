@@ -1,6 +1,7 @@
 package websocket.messages;
 
 import com.google.gson.Gson;
+import model.GameData;
 
 import java.util.Objects;
 
@@ -14,6 +15,7 @@ public class ServerMessage {
     private static Gson GSON = new Gson();
     ServerMessageType serverMessageType;
     String msgData;
+    Integer game;
 
     public enum ServerMessageType {
         LOAD_GAME,
@@ -30,12 +32,21 @@ public class ServerMessage {
         this.msgData = msgData;
     }
 
+    public ServerMessage(ServerMessageType type, Integer game) {
+        this.serverMessageType = type;
+        this.game = game;
+    }
+
     public ServerMessageType getServerMessageType() {
         return this.serverMessageType;
     }
 
     public String getMsgData() {
         return msgData;
+    }
+
+    public Integer getGame() {
+        return game;
     }
 
     @Override
