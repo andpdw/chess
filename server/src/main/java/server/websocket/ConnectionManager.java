@@ -4,13 +4,13 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ConnectionManager {
-    private Map<Connection, String> connections = new ConcurrentHashMap<>();
+    private Map<Connection, Integer> connections = new ConcurrentHashMap<>();
 
-    public void add(Connection connection, String userName) {
-        connections.put(connection, userName);
+    public void add(Connection connection, Integer gameId) {
+        connections.put(connection, gameId);
     }
 
-    public String remove(Connection connection) {
+    public Integer remove(Connection connection) {
         return connections.remove(connection);
     }
 }

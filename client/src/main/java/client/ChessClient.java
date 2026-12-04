@@ -20,6 +20,7 @@ public class ChessClient {
     private Map<Integer, Integer> gameIdMapping;
     private Integer clientGameIdCount = 1;
     private Boolean scannedGames;
+    private String username;
     String defaultColors = "\u001b[32;40m";
 
     public ChessClient(String serverUrl) {
@@ -28,6 +29,7 @@ public class ChessClient {
         ws = new WebSocketFacade(serverUrl, notificationObserver);
         gameIdMapping = new HashMap<>();
         scannedGames = false;
+        username = null;
     }
 
     public void run() {
@@ -65,8 +67,6 @@ public class ChessClient {
                     help();
                 } else if (command.equals("quit")) {
                     break;
-                } else if (command.equals("ws")) {
-                    ws.connect("Test User");
                 } else {
                     System.out.println("Unknown command, please try again or type \"help\" for more options");
                 }
@@ -109,6 +109,7 @@ public class ChessClient {
             AuthData authData = server.registerUser(userData);
             authToken = authData.getAuthToken();
             loggedIn = Boolean.TRUE;
+            username = params[0];
             System.out.println("Registration successful. Logged in as " + params[0]);
         } catch (ResponseException e) {
             System.out.println(errorJsonToString(e.getMessage()));
@@ -127,6 +128,7 @@ public class ChessClient {
             authToken = authData.getAuthToken();
             loggedIn = Boolean.TRUE;
             System.out.println("Logged in as " + params[0]);
+            username = params[0];
         } catch (ResponseException e) {
             System.out.println(errorJsonToString(e.getMessage()));
         }
@@ -138,6 +140,7 @@ public class ChessClient {
         try {
             server.logoutUser(authToken);
             loggedIn = Boolean.FALSE;
+            username = null;
             System.out.println("You have been logged out");
         } catch (ResponseException e) {
             System.out.println(e.getMessage());
@@ -225,6 +228,7 @@ public class ChessClient {
             }
             JoinGameData joinGameData = new JoinGameData(color, gameID);
             server.joinGame(joinGameData, authToken);
+            ws.connect(authToken, publicGameId, username);
             List<GameData> gameDataList = server.listGames(authToken);
             GameData gameData = null;
             for (GameData game : gameDataList) {

@@ -2,7 +2,7 @@ package websocket;
 
 import com.google.gson.Gson;
 import jakarta.websocket.*;
-import websocket.messages.Action;
+import websocket.commands.UserGameCommand;
 import websocket.messages.Notification;
 
 import java.net.URI;
@@ -35,10 +35,11 @@ public class WebSocketFacade extends Endpoint {
         System.out.println("WS was connected");
     }
 
-    public void connect(String username) {
+    public void connect(String authToken, Integer gameId, String username) {
         try {
-            var action = new Action(Action.Type.ENTER, username);
-            this.session.getBasicRemote().sendText(new Gson().toJson(action));
+            String msg = username + " joined gameId: " + Integer.toString(gameId);
+            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameId, username, msg);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }

@@ -11,10 +11,11 @@ import java.util.Objects;
 public class UserGameCommand {
 
     private final CommandType commandType;
-
     private final String authToken;
-
     private final Integer gameID;
+    private JoinType joinType;
+    private String username;
+    private String msg;
 
     public UserGameCommand(CommandType commandType, String authToken, Integer gameID) {
         this.commandType = commandType;
@@ -22,11 +23,25 @@ public class UserGameCommand {
         this.gameID = gameID;
     }
 
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String username, String msg) {
+        this.commandType = commandType;
+        this.authToken = authToken;
+        this.gameID = gameID;
+        this.joinType = joinType;
+        this.username = username;
+        this.msg = msg;
+    }
+
     public enum CommandType {
         CONNECT,
         MAKE_MOVE,
         LEAVE,
         RESIGN
+    }
+
+    public enum JoinType {
+        OBSERVE,
+        PLAY
     }
 
     public CommandType getCommandType() {
@@ -39,6 +54,18 @@ public class UserGameCommand {
 
     public Integer getGameID() {
         return gameID;
+    }
+
+    public JoinType getJoinType() {
+        return joinType;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getMsg() {
+        return msg;
     }
 
     @Override

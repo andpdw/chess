@@ -2,8 +2,10 @@ package server.websocket;
 
 
 import com.google.gson.Gson;
+import handler.HandlerClass;
 import io.javalin.websocket.*;
-import websocket.messages.Action;
+import org.eclipse.jetty.server.Authentication;
+import websocket.commands.UserGameCommand;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -19,29 +21,29 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     public void handleMessage(WsMessageContext ctx) {
-        Action action = new Gson().fromJson(ctx.message(), Action.class);
+        UserGameCommand userGameCommand = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         var connection = new SessionConnection(ctx.session);
-        if (action.type() == Action.Type.ENTER) {
-            enter(action.username(), connection);
-        } else if (action.type() == Action.Type.EXIT) {
-            leave(connection);
+        if (userGameCommand.getCommandType() == UserGameCommand.CommandType.CONNECT) {
+            join(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
+        } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
+            leave(connection, userGameCommand.getMsg());
         }
     }
 
     public void handleClose(WsCloseContext ctx) {
-        System.out.println("Websocket closed");
-        leave(new SessionConnection(ctx.session));
+        System.out.println("Websocket Server Closed");
+        leave(new SessionConnection(ctx.session), null);
     }
 
-    private void enter(String username, Connection connection) {
-        connections.add(connection, username);
-        System.out.println(username + " is connected");
+    private void join(Connection connection, Integer gameId, String msg) {
+        connections.add(connection, gameId);
+        System.out.println(msg);
     }
 
-    private void leave(Connection connection) {
-        String username = connections.remove(connection);
-        if (username != null) {
-            System.out.println(username + " has disconnected");
+    private void leave(Connection connection, String msg) {
+        Integer gameId = connections.remove(connection);
+        if (gameId != null && msg != null) {
+            System.out.println(msg);
         }
     }
 }
