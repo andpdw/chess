@@ -73,6 +73,8 @@ public class ChessClient {
                     observeGame(params);
                 } else if (command.equals("move")) {
                     makeMove(params);
+                } else if (command.equals("leave")) {
+                    leave();
                 } else if (command.equals("help")) {
                     help();
                 } else if (command.equals("quit")) {
@@ -301,6 +303,17 @@ public class ChessClient {
         }
     }
 
+    public void leave() {
+        isInGame();
+        System.out.println("Leaving Game");
+        JoinGameData joinGameData = new JoinGameData(playerColor, currentGameId);
+        server.leaveGame(joinGameData, authToken);
+        ws.leave(authToken, currentGameId, username);
+        currentGameId = null;
+        gameState = GameState.LOGGED_IN;
+        playerColor = null;
+    }
+
     public void makeMove(String... params) {
         isPlayingGame();
         ws.move(currentGameId);
@@ -361,6 +374,12 @@ public class ChessClient {
     public void isPlayingGame() {
         if (gameState != GameState.IN_GAME) {
             throw new UnauthorizedException("Action is only accessible while playing");
+        }
+    }
+
+    public void isInGame() {
+        if (gameState != GameState.IN_GAME && gameState != GameState.OBSERVING) {
+            throw new UnauthorizedException("Action is only accessible while in game menu");
         }
     }
 

@@ -38,6 +38,7 @@ public class Server {
         javalin.get("/game", this::listGames);
         javalin.post("/game", this::createGame);
         javalin.put("/game", this::joinGame);
+        javalin.delete("/game", this::leaveGame);
         javalin.ws("/ws", ws -> {
             ws.onConnect(webSocketHandler);
             ws.onMessage(webSocketHandler);
@@ -181,6 +182,17 @@ public class Server {
         } catch (AlreadyTakenException e) {
             ctx.json(exceptionToJson(e));
             ctx.status(403);
+        } catch (Exception e) {
+            ctx.json(exceptionToJson(e));
+            ctx.status(500);
+        }
+    }
+
+    private void leaveGame(Context ctx) {
+        try {
+            String authToken = ctx.header("authorization");
+            JoinGameData joinGameData = getBodyObject(ctx, JoinGameData.class);
+            handler.leaveGame(authToken, joinGameData);
         } catch (Exception e) {
             ctx.json(exceptionToJson(e));
             ctx.status(500);

@@ -57,4 +57,14 @@ public class WebSocketFacade extends Endpoint {
             System.out.println(e.getMessage());
         }
     }
+
+    public void leave(String authToken, Integer gameId, String username) {
+        try {
+            String msg = username + " has left the game";
+            var command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameId, username, msg);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
 }

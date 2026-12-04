@@ -66,6 +66,12 @@ public class ServerFacade {
         handleResponse(response, null);
     }
 
+    public void leaveGame(JoinGameData joinGameData, String authToken) {
+        var request = buildRequest("DELETE", "/game", joinGameData, authToken);
+        var response = sendRequest(request);
+        handleResponse(response, null);
+    }
+
     private static class ListGamesResponse {
         List<GameData> games;
     }

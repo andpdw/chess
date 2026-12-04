@@ -6,6 +6,7 @@ import model.GameData;
 import model.UserData;
 import model.JoinGameData;
 import model.LoginData;
+import server.websocket.Connection;
 import service.Service;
 
 import java.util.List;
@@ -76,6 +77,15 @@ public class HandlerClass {
         try {
             checkIfAuthorized(authToken);
             service.joinGame(authToken, joinGameData);
+        } catch (ConnectionError e) {
+            throw new ConnectionError(toString());
+        }
+    }
+
+    public void leaveGame(String authToken, JoinGameData joinGameData) {
+        try {
+            checkIfAuthorized(authToken);
+            service.leaveGame(joinGameData);
         } catch (ConnectionError e) {
             throw new ConnectionError(toString());
         }

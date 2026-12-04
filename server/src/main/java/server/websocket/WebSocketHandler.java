@@ -3,7 +3,6 @@ package server.websocket;
 
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
-import org.eclipse.jetty.server.Authentication;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
@@ -28,13 +27,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
             makeMove(connection, userGameCommand.getGameID());
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
-            leave(connection, userGameCommand.getMsg());
+            leave(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
         }
     }
 
     public void handleClose(WsCloseContext ctx) {
         System.out.println("Websocket Server Closed");
-        leave(new SessionConnection(ctx.session), null);
+        leave(new SessionConnection(ctx.session), null, null);
     }
 
     private void join(Connection connection, Integer gameId, String msg) {
@@ -44,11 +43,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcastGame(gameId, serverMessage, connection);
     }
 
-    private void leave(Connection connection, String msg) {
-        Integer gameId = connections.remove(connection);
-        if (gameId != null && msg != null) {
-            System.out.println(msg);
-        }
+    private void leave(Connection connection, Integer gameId, String msg) {
+        connections.remove(connection);
+        System.out.println(msg);
+        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
+        connections.broadcastGame(gameId, serverMessage, connection);
     }
 
     private void makeMove(Connection connection, Integer gameId) {

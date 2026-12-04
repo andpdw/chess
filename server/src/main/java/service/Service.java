@@ -1,5 +1,6 @@
 package service;
 
+import chess.ChessGame;
 import dataaccess.ConnectionError;
 import dataaccess.DataStorage;
 import dataaccess.sql.DatabaseStorage;
@@ -121,6 +122,20 @@ public class Service {
         try {
             dataBase.setGameData(gameData);
         } catch (ConnectionError e) {
+            throw new ConnectionError(e.toString());
+        }
+    }
+
+    public void leaveGame(JoinGameData joinGameData) {
+        GameData gameData = dataBase.getGameData(joinGameData.getGameID());
+        if (Objects.equals(joinGameData.getPlayerColor(), "WHITE")) {
+            gameData.setWhiteUserName(null);
+        } else {
+            gameData.setBlackUserName(null);
+        }
+        try {
+            dataBase.setGameData(gameData);
+        } catch (Exception e) {
             throw new ConnectionError(e.toString());
         }
     }
