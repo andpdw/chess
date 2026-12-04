@@ -163,4 +163,25 @@ public class Service {
             System.out.println(e.getMessage());
         }
     }
+
+    public String resign(String username, Integer gameId) {
+        try {
+            GameData gameData = dataBase.getGameData(gameId);
+            ChessGame chessGame = gameData.getGame();
+            if (gameData.getBlackUsername().equals(username)) {
+                chessGame.resign(ChessGame.TeamColor.BLACK);
+                return gameData.getWhiteUsername() + " (White) ";
+            } else if (gameData.getWhiteUsername().equals(username)){
+                chessGame.resign(ChessGame.TeamColor.WHITE);
+                return gameData.getBlackUsername() + " (Black) ";
+            } else {
+                throw new BadRequestException("Username is not in the game");
+            }
+        } catch (BadRequestException e) {
+            throw new BadRequestException(e.getMessage());
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return null;
+    }
 }

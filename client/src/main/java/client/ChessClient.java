@@ -24,6 +24,7 @@ public class ChessClient {
     private String defaultColors = "\u001b[32;40m";
     private String playerColor = null;
     private Integer currentGameId = null;
+    private Boolean checkingResign = false;
     private final Map<Character, Integer> colMappings = new HashMap<>(Map.of(
             'a', 1,
             'b', 2,
@@ -88,6 +89,12 @@ public class ChessClient {
                     leave();
                 } else if (command.equals("redraw")) {
                     redraw();
+                } else if (command.equals("resign")) {
+                    resign();
+                } else if (command.equals("yes")) {
+                    resignTrue();
+                } else if (command.equals("no")) {
+                    resignFalse();
                 } else if (command.equals("help")) {
                     help();
                 } else if (command.equals("quit")) {
@@ -104,6 +111,7 @@ public class ChessClient {
     public void help() {
         String commandColor = "\u001b[32;40m";
         String descriptionColor = "\u001b[31;40m";
+        resigningCheck();
         if (gameState == GameState.LOGGED_IN) {
             System.out.print(
                     commandColor + "\thelp " + descriptionColor + "- list possible commands\n" +
@@ -142,6 +150,7 @@ public class ChessClient {
     }
 
     public void register(String... params) {
+        resigningCheck();
         isLoggedOut();
         if (params.length != 3) {
             throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
@@ -160,6 +169,7 @@ public class ChessClient {
     }
 
     public void login(String... params) {
+        resigningCheck();
         isLoggedOut();
         if (params.length != 2) {
             throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
@@ -178,6 +188,7 @@ public class ChessClient {
     }
 
     public void logout() {
+        resigningCheck();
         isLoggedIn();
 
         try {
@@ -191,6 +202,7 @@ public class ChessClient {
     }
 
     public void createGame(String... params) {
+        resigningCheck();
         isLoggedIn();
         if (params.length != 1) {
             throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
@@ -207,6 +219,7 @@ public class ChessClient {
     }
 
     public void listGames() {
+        resigningCheck();
         isLoggedIn();
 
         try {
@@ -242,6 +255,7 @@ public class ChessClient {
     }
 
     public void joinGame(String... params) {
+        resigningCheck();
         isLoggedIn();
         if (!scannedGames) {
             throw new InvalidParameters("Must run list games before joining a game");
@@ -283,6 +297,7 @@ public class ChessClient {
     }
 
     public void observeGame(String... params) {
+        resigningCheck();
         isLoggedIn();
         if (!scannedGames) {
             throw new InvalidParameters("Must run list games before joining a game");
@@ -317,6 +332,7 @@ public class ChessClient {
     }
 
     public void leave() {
+        resigningCheck();
         isInGame();
         System.out.println("Leaving Game");
         JoinGameData joinGameData = new JoinGameData(playerColor, currentGameId);
@@ -328,11 +344,13 @@ public class ChessClient {
     }
 
     public void redraw() {
+        resigningCheck();
         isInGame();
         printGame(currentGameId);
     }
 
     public void makeMove(String... params) {
+        resigningCheck();
         isPlayingGame();
         if (params.length != 2) {
             throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
@@ -358,6 +376,30 @@ public class ChessClient {
         }
 
         ws.move(currentGameId, authToken, chessMove);
+    }
+
+    public void resign() {
+        isPlayingGame();
+        System.out.println(formatMessage("Are you sure you want to resign? (yes/no)"));
+        checkingResign = true;
+    }
+
+    public void resignTrue() {
+        isPlayingGame();
+        if (checkingResign == false) {
+            throw new InvalidParameters("Invalid input. Are you sure you want to resign? (yes/no)");
+        }
+        ws.resign(authToken, currentGameId, username);
+        checkingResign = false;
+    }
+
+    public void resignFalse() {
+        isPlayingGame();
+        if (checkingResign == false) {
+            throw new InvalidParameters("Invalid input. Are you sure you want to resign? (yes/no)");
+        }
+        System.out.println(formatMessage("Continuing with normal gameplay"));
+        checkingResign = false;
     }
 
     public Collection<ChessMove> getValidMoves(GameData gameData, ChessPosition startPos) {
@@ -425,6 +467,12 @@ public class ChessClient {
         return out;
     }
 
+    public void resigningCheck() {
+        if (checkingResign) {
+            throw new InvalidParameters("Invalid input. Are you sure you want to resign? (yes/no)");
+        }
+    }
+
     public void isLoggedIn() {
         if (gameState != GameState.LOGGED_IN) {
             throw new UnauthorizedException("You must be logged in to do that action");
@@ -447,6 +495,10 @@ public class ChessClient {
         if (gameState != GameState.IN_GAME && gameState != GameState.OBSERVING) {
             throw new UnauthorizedException("Action is only accessible while in game menu");
         }
+    }
+
+    public String formatMessage(String msg) {
+        return defaultColors + msg;
     }
 
     public String errorJsonToString(String json) {

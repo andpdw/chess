@@ -33,6 +33,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             makeMove(connection, userGameCommand);
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
             leave(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
+        } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.RESIGN) {
+            resign(connection, userGameCommand);
         }
     }
 
@@ -65,6 +67,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             String msg = e.getMessage();
             ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg);
             connections.sendToConnection(connection, serverMessage);
+        }
+    }
+
+    private void resign(Connection connection, UserGameCommand userGameCommand) {
+        try {
+            String winner = handler.resign(userGameCommand.getAuthToken(), userGameCommand.getUsername(), userGameCommand.getGameID());
+            String msg = userGameCommand.getUsername() + " has resigned. " + winner + "has won!";
+            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
+            connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
     }
 }

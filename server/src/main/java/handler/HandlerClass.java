@@ -113,4 +113,14 @@ public class HandlerClass {
             System.out.println(e.getMessage());
         }
     }
+
+    public String resign(String authToken, String username, Integer gameId) {
+        try {
+            checkIfAuthorized(authToken);
+            return service.resign(username, gameId);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return null;
+        }
+    }
 }

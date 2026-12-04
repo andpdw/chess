@@ -13,6 +13,7 @@ import java.util.Objects;
 public class ChessGame {
     private TeamColor teamTurn;
     private ChessBoard boardInternal;
+    private String winner = null;
 
     public ChessGame() {
         teamTurn = TeamColor.WHITE;
@@ -237,6 +238,18 @@ public class ChessGame {
             }
         }
         return true;
+    }
+
+    public void resign(TeamColor teamColor) {
+        if (teamColor == TeamColor.WHITE) {
+            winner = "BLACK";
+        } else {
+            winner = "WHITE";
+        }
+    }
+
+    public String getWinner() {
+        return winner;
     }
 
     @Override
