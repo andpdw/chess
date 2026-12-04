@@ -1,7 +1,9 @@
 package server.websocket;
 
 
+import chess.ChessMove;
 import com.google.gson.Gson;
+import handler.HandlerClass;
 import io.javalin.websocket.*;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
@@ -9,9 +11,11 @@ import websocket.messages.ServerMessage;
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
     private ConnectionManager connections;
+    private HandlerClass handler;
 
-    public WebSocketHandler(ConnectionManager connections) {
+    public WebSocketHandler(ConnectionManager connections, HandlerClass handler) {
         this.connections = connections;
+        this.handler = handler;
     }
 
     public void handleConnect(WsConnectContext ctx) {
@@ -25,7 +29,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         if (userGameCommand.getCommandType() == UserGameCommand.CommandType.CONNECT) {
             join(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
-            makeMove(connection, userGameCommand.getGameID());
+            makeMove(connection, userGameCommand);
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
             leave(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
         }
@@ -50,8 +54,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcastGame(gameId, serverMessage, connection);
     }
 
-    private void makeMove(Connection connection, Integer gameId) {
-        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, gameId);
-        connections.broadcastGame(gameId, serverMessage, connection);
+    private void makeMove(Connection connection, UserGameCommand userGameCommand) {
+        ChessMove chessMove = new Gson().fromJson(userGameCommand.getMsg(), ChessMove.class);
+        handler.makeMove(userGameCommand.getAuthToken(), chessMove, userGameCommand.getGameID());
+        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
+        connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
     }
 }

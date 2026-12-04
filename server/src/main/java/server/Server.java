@@ -27,7 +27,7 @@ public class Server {
 
     public Server() {
         handler = new HandlerClass();
-        webSocketHandler = new WebSocketHandler(new ConnectionManager());
+        webSocketHandler = new WebSocketHandler(new ConnectionManager(), handler);
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
 
         // Register your endpoints and exception handlers here.

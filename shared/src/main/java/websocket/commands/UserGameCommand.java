@@ -27,8 +27,14 @@ public class UserGameCommand {
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
-        this.joinType = joinType;
         this.username = username;
+        this.msg = msg;
+    }
+
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String msg) {
+        this.commandType = commandType;
+        this.authToken = authToken;
+        this.gameID = gameID;
         this.msg = msg;
     }
 

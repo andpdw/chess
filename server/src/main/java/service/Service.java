@@ -1,6 +1,7 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import dataaccess.ConnectionError;
 import dataaccess.DataStorage;
 import dataaccess.sql.DatabaseStorage;
@@ -146,6 +147,17 @@ public class Service {
             return authData != null && authData.validToken();
         } catch (ConnectionError e) {
             throw new ConnectionError(e.toString());
+        }
+    }
+
+    public void makeMove(ChessMove chessMove, Integer gameId) {
+        try {
+            GameData gameData = dataBase.getGameData(gameId);
+            ChessGame chessGame = gameData.getGame();
+            chessGame.makeMove(chessMove);
+            dataBase.setGameData(new GameData(gameData, chessGame));
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
     }
 }

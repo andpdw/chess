@@ -1,5 +1,9 @@
 package client;
 
+import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import model.*;
 import websocket.NotificationReceiver;
@@ -20,6 +24,16 @@ public class ChessClient {
     private String defaultColors = "\u001b[32;40m";
     private String playerColor = null;
     private Integer currentGameId = null;
+    private final Map<Character, Integer> colMappings = new HashMap<>(Map.of(
+            'a', 1,
+            'b', 2,
+            'c', 3,
+            'd', 4,
+            'e', 5,
+            'f', 6,
+            'g', 7,
+            'h', 8
+    ));
 
     public enum GameState {
         LOGGED_OUT,
@@ -320,11 +334,59 @@ public class ChessClient {
 
     public void makeMove(String... params) {
         isPlayingGame();
-        ws.move(currentGameId);
+        if (params.length != 2) {
+            throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
+        }
+
+        ChessPosition startPos = getChessPosition(params[0]);
+        ChessPosition endPos = getChessPosition(params[1]);
+        if (startPos == null || endPos == null) {
+            throw new InvalidParameters("Invalid move. Should be input in the format colrow, for example a1");
+        }
+
+        ArrayList<ChessMove> validMoves = (ArrayList<ChessMove>) getValidMoves(getGameData(currentGameId), startPos);
+        ChessMove chessMove = null;
+        for (ChessMove move : validMoves) {
+            if (move.getEndPosition().equals(endPos)) {
+                chessMove = new ChessMove(move);
+                break;
+            }
+        }
+
+        if (chessMove == null) {
+            throw new InvalidParameters("The piece at " + params[0] + " can not move to " + params[1] + " please try again");
+        }
+
+        ws.move(currentGameId, authToken, chessMove);
+    }
+
+    public Collection<ChessMove> getValidMoves(GameData gameData, ChessPosition startPos) {
+        ChessGame chessGame = gameData.getGame();
+        return chessGame.validMoves(startPos);
+    }
+
+    public ChessPosition getChessPosition(String coordinate) {
+        Integer col = colMappings.get(coordinate.charAt(0));
+        int row = coordinate.charAt(1) - '0';
+        ChessPosition chessPosition = new ChessPosition(row, col);
+        if (!chessPosition.inBounds()) {
+            return null;
+        }
+        return chessPosition;
     }
 
     public Integer convertId(Integer publicGameId) {
         return gameIdMapping.get(publicGameId);
+    }
+
+    public GameData getGameData(Integer internalGameId) {
+        List<GameData> gameDataList = server.listGames(authToken);
+        for (GameData game : gameDataList) {
+            if (game.getID() == internalGameId) {
+                return game;
+            }
+        }
+        return null;
     }
 
     public void printGame(Integer gameId) {

@@ -15,6 +15,14 @@ public class GameData {
         game = new ChessGame();
     }
 
+    public GameData(GameData oldGameData, ChessGame newGame) {
+        gameID = oldGameData.getID();
+        whiteUsername = oldGameData.getWhiteUsername();
+        blackUsername = oldGameData.getBlackUsername();
+        gameName = oldGameData.getGameName();
+        game = newGame;
+    }
+
     public int getID() {
         return gameID;
     }

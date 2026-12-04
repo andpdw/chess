@@ -1,5 +1,6 @@
 package websocket;
 
+import chess.ChessMove;
 import client.ChessClient;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
@@ -49,9 +50,9 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
-    public void move(Integer gameId) {
+    public void move(Integer gameId, String authToken, ChessMove chessMove) {
         try {
-            var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, gameId);
+            var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameId, new Gson().toJson(chessMove));
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch (Exception e) {
             System.out.println(e.getMessage());

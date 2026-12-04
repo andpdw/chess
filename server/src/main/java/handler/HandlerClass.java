@@ -1,5 +1,6 @@
 package handler;
 
+import chess.ChessMove;
 import dataaccess.ConnectionError;
 import model.AuthData;
 import model.GameData;
@@ -98,6 +99,15 @@ public class HandlerClass {
             }
         } catch (ConnectionError e) {
             throw new ConnectionError(toString());
+        }
+    }
+
+    public void makeMove(String authToken, ChessMove chessMove, Integer gameId) {
+        try {
+            checkIfAuthorized(authToken);
+            service.makeMove(chessMove, gameId);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
     }
 }
