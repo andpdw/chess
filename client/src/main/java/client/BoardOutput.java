@@ -1,11 +1,13 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import model.GameData;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -18,12 +20,17 @@ public class BoardOutput {
         return " " + val + " ";
     }
 
-    public String setBoardSpace(ChessPiece piece, BoardSpace space) {
+    public String setBoardSpace(ChessPiece piece, BoardSpace space, boolean validMove) {
         String escapeSeq = "\u001b[";
         String blackForeground = "32;";
         String whiteForeground = "34;";
         String darkBackground = "40";
         String lightBackground = "100";
+
+        if (validMove) {
+            darkBackground = "41";
+            lightBackground = "43";
+        }
 
         String output = escapeSeq;
 
@@ -56,6 +63,15 @@ public class BoardOutput {
     }
 
     public String displayBoard(String playerColor, GameData gameData) {
+        return displayBoard(playerColor, gameData, null);
+    }
+
+    public String displayBoard(String playerColor, GameData gameData, Collection<ChessMove> validMoves) {
+        boolean showValidMoves = false;
+        if (validMoves != null) {
+            showValidMoves = true;
+        }
+
         StringBuilder output = new StringBuilder();
         Integer count = 1;
         Integer countDir = 1;
@@ -93,7 +109,16 @@ public class BoardOutput {
                 } else {
                     ChessPosition pos = new ChessPosition(y, x);
                     ChessPiece piece = gameData.getGame().getBoard().getPiece(pos);
-                    output.append(setBoardSpace(piece, currentSpace));
+                    boolean valid = false;
+                    if (showValidMoves) {
+                        for (ChessMove move : validMoves) {
+                            if (move.getEndPosition().equals(pos)) {
+                                valid = true;
+                                break;
+                            }
+                        }
+                    }
+                    output.append(setBoardSpace(piece, currentSpace, valid));
                     currentSpace = swapSpace(currentSpace);
                 }
             }

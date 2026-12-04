@@ -95,6 +95,8 @@ public class ChessClient {
                     resignTrue();
                 } else if (command.equals("no")) {
                     resignFalse();
+                } else if (command.equals("moves")) {
+                    showValidMoves(params);
                 } else if (command.equals("help")) {
                     help();
                 } else if (command.equals("quit")) {
@@ -402,6 +404,18 @@ public class ChessClient {
         checkingResign = false;
     }
 
+    public void showValidMoves(String... params) {
+        resigningCheck();
+        isInGame();
+        if (params.length != 1) {
+            throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
+        }
+
+        ChessPosition position = getChessPosition(params[0]);
+        Collection<ChessMove> validMoves = getValidMoves(getGameData(currentGameId), position);
+        printGame(currentGameId, validMoves);
+    }
+
     public Collection<ChessMove> getValidMoves(GameData gameData, ChessPosition startPos) {
         ChessGame chessGame = gameData.getGame();
         return chessGame.validMoves(startPos);
@@ -431,7 +445,7 @@ public class ChessClient {
         return null;
     }
 
-    public void printGame(Integer gameId) {
+    public void printGame(Integer gameId, Collection<ChessMove> validMoves) {
         List<GameData> gameDataList = server.listGames(authToken);
         GameData gameData = null;
         for (GameData game : gameDataList) {
@@ -440,7 +454,15 @@ public class ChessClient {
                 break;
             }
         }
-        System.out.println(new BoardOutput().displayBoard(playerColor, gameData));
+        if (validMoves != null) {
+            System.out.println(new BoardOutput().displayBoard(playerColor, gameData, validMoves));
+        } else {
+            System.out.println(new BoardOutput().displayBoard(playerColor, gameData));
+        }
+    }
+
+    public void printGame(Integer gameId) {
+        printGame(gameId, null);
     }
 
     public void clear() {
