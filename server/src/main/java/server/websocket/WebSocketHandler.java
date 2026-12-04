@@ -6,6 +6,7 @@ import handler.HandlerClass;
 import io.javalin.websocket.*;
 import org.eclipse.jetty.server.Authentication;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ServerMessage;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -38,6 +39,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void join(Connection connection, Integer gameId, String msg) {
         connections.add(connection, gameId);
         System.out.println(msg);
+        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
+        connections.broadcastGame(gameId, serverMessage, connection);
     }
 
     private void leave(Connection connection, String msg) {

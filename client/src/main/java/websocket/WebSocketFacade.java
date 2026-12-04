@@ -3,27 +3,27 @@ package websocket;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
-import websocket.messages.Notification;
+import websocket.messages.ServerMessage;
 
 import java.net.URI;
 
 public class WebSocketFacade extends Endpoint {
 
     Session session;
-    NotificationObserver notificationObserver;
+    NotificationReceiver notificationReceiver;
 
-    public WebSocketFacade(String url, NotificationObserver notificationObserver) {
+    public WebSocketFacade(String url, NotificationReceiver notificationReceiver) {
         try {
             url = url.replace("http", "ws");
             URI socketURI = new URI(url + "/ws");
-            this.notificationObserver = notificationObserver;
+            this.notificationReceiver = notificationReceiver;
 
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             this.session = container.connectToServer(this, socketURI);
 
             this.session.addMessageHandler(String.class, message -> {
-                Notification notification = new Gson().fromJson(message, Notification.class);
-                notificationObserver.notify(notification);
+                ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
+                notificationReceiver.notify(serverMessage);
             });
         } catch (Exception e) {
             System.out.println("Error in connecting to websocket");
@@ -37,7 +37,7 @@ public class WebSocketFacade extends Endpoint {
 
     public void connect(String authToken, Integer gameId, String username) {
         try {
-            String msg = username + " joined gameId: " + Integer.toString(gameId);
+            String msg = username + " joined gameId: " + gameId;
             var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameId, username, msg);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch (Exception e) {

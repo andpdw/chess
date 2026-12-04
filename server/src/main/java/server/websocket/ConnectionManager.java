@@ -1,6 +1,9 @@
 package server.websocket;
 
+import websocket.messages.ServerMessage;
+
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ConnectionManager {
@@ -12,5 +15,15 @@ public class ConnectionManager {
 
     public Integer remove(Connection connection) {
         return connections.remove(connection);
+    }
+
+    public void broadcastGame(Integer gameId, ServerMessage serverMessage, Connection excludeConnection) {
+        for (Connection connection : connections.keySet()) {
+            if (!connection.isOpen()) {
+                connections.remove(connection);
+            } else if (Objects.equals(connections.get(connection), gameId) && connection != excludeConnection) {
+                connection.send(serverMessage.toString());
+            }
+        }
     }
 }

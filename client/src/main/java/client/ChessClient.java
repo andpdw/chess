@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import model.*;
 import websocket.NotificationObserver;
 import websocket.NotificationPrinter;
+import websocket.NotificationReceiver;
 import websocket.WebSocketFacade;
 
 import java.util.*;
@@ -25,8 +26,8 @@ public class ChessClient {
 
     public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
-        NotificationObserver notificationObserver = new NotificationPrinter();
-        ws = new WebSocketFacade(serverUrl, notificationObserver);
+        NotificationReceiver notificationReceiver = new NotificationReceiver();
+        ws = new WebSocketFacade(serverUrl, notificationReceiver);
         gameIdMapping = new HashMap<>();
         scannedGames = false;
         username = null;
