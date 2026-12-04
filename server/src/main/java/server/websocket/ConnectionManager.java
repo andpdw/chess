@@ -26,4 +26,8 @@ public class ConnectionManager {
             }
         }
     }
+
+    public void sendToConnection(Connection connection, ServerMessage serverMessage) {
+        connection.send(serverMessage.toString());
+    }
 }

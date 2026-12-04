@@ -108,8 +108,8 @@ public class BoardOutput {
             output.append(setSpace(col));
         }
         output.append(setSpace(" "));
-        output.append("\n");
         output.append(defaultColors);
+        output.append("\n");
 
         return output.toString();
     }

@@ -118,7 +118,7 @@ public class ChessClient {
                     commandColor + "\thelp " + descriptionColor + "- list possible commands\n" +
                     commandColor + "\tredraw " + descriptionColor + "- redraws the chess board\n" +
                     commandColor + "\tleave " + descriptionColor + "- leaves game game\n" +
-                    commandColor + "\tmove <STARTING POSITION> <ENDING POSITION> " + descriptionColor + "- makes move on the board" +
+                    commandColor + "\tmove <STARTING POSITION> <ENDING POSITION> " + descriptionColor + "- makes move on the board\n" +
                     commandColor + "\tresign " + descriptionColor + "- resigns from the game\n" +
                     commandColor + "\tmoves <PIECE POSITION> " + descriptionColor + "- shows legal moves for selected piece\n" +
                     defaultColors

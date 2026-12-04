@@ -2,6 +2,7 @@ package server.websocket;
 
 
 import chess.ChessMove;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import handler.HandlerClass;
 import io.javalin.websocket.*;
@@ -55,9 +56,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void makeMove(Connection connection, UserGameCommand userGameCommand) {
-        ChessMove chessMove = new Gson().fromJson(userGameCommand.getMsg(), ChessMove.class);
-        handler.makeMove(userGameCommand.getAuthToken(), chessMove, userGameCommand.getGameID());
-        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
-        connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
+        try {
+            ChessMove chessMove = new Gson().fromJson(userGameCommand.getMsg(), ChessMove.class);
+            handler.makeMove(userGameCommand.getAuthToken(), chessMove, userGameCommand.getGameID());
+            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
+            connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
+        } catch (InvalidMoveException e) {
+            String msg = e.getMessage();
+            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg);
+            connections.sendToConnection(connection, serverMessage);
+        }
     }
 }

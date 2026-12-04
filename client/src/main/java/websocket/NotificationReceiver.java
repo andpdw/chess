@@ -15,6 +15,8 @@ public class NotificationReceiver {
             System.out.println(serverMessage.getMsgData());
         } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
             chessClient.printGame(serverMessage.getGame());
+        } else {
+            System.out.println(serverMessage.getMsgData());
         }
     }
 }

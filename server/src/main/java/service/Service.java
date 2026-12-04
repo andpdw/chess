@@ -2,6 +2,7 @@ package service;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.ConnectionError;
 import dataaccess.DataStorage;
 import dataaccess.sql.DatabaseStorage;
@@ -150,12 +151,14 @@ public class Service {
         }
     }
 
-    public void makeMove(ChessMove chessMove, Integer gameId) {
+    public void makeMove(ChessMove chessMove, Integer gameId) throws InvalidMoveException {
         try {
             GameData gameData = dataBase.getGameData(gameId);
             ChessGame chessGame = gameData.getGame();
             chessGame.makeMove(chessMove);
             dataBase.setGameData(new GameData(gameData, chessGame));
+        } catch (InvalidMoveException e) {
+            throw new InvalidMoveException(e.getMessage());
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }

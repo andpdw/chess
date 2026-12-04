@@ -1,6 +1,7 @@
 package handler;
 
 import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.ConnectionError;
 import model.AuthData;
 import model.GameData;
@@ -102,10 +103,12 @@ public class HandlerClass {
         }
     }
 
-    public void makeMove(String authToken, ChessMove chessMove, Integer gameId) {
+    public void makeMove(String authToken, ChessMove chessMove, Integer gameId) throws InvalidMoveException {
         try {
             checkIfAuthorized(authToken);
             service.makeMove(chessMove, gameId);
+        } catch (InvalidMoveException e) {
+            throw new InvalidMoveException(e.getMessage());
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
