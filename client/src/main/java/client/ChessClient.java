@@ -1,8 +1,5 @@
 package client;
 
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
 import com.google.gson.Gson;
 import model.*;
 import websocket.NotificationReceiver;
@@ -75,6 +72,8 @@ public class ChessClient {
                     makeMove(params);
                 } else if (command.equals("leave")) {
                     leave();
+                } else if (command.equals("redraw")) {
+                    redraw();
                 } else if (command.equals("help")) {
                     help();
                 } else if (command.equals("quit")) {
@@ -312,6 +311,11 @@ public class ChessClient {
         currentGameId = null;
         gameState = GameState.LOGGED_IN;
         playerColor = null;
+    }
+
+    public void redraw() {
+        isInGame();
+        printGame(currentGameId);
     }
 
     public void makeMove(String... params) {
