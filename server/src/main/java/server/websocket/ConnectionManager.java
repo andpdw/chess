@@ -13,8 +13,8 @@ public class ConnectionManager {
         connections.put(connection, gameId);
     }
 
-    public Integer remove(Connection connection) {
-        return connections.remove(connection);
+    public void remove(Connection connection) {
+        connections.remove(connection);
     }
 
     public void broadcastGame(Integer gameId, ServerMessage serverMessage, Connection excludeConnection) {

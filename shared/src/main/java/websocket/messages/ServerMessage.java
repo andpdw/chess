@@ -16,6 +16,7 @@ public class ServerMessage {
     ServerMessageType serverMessageType;
     String msgData;
     Integer game;
+    Boolean endGame = false;
 
     public enum ServerMessageType {
         LOAD_GAME,
@@ -30,6 +31,12 @@ public class ServerMessage {
     public ServerMessage(ServerMessageType type, String msgData) {
         this.serverMessageType = type;
         this.msgData = msgData;
+    }
+
+    public ServerMessage(ServerMessageType type, String msgData, Boolean endGame) {
+        this.serverMessageType = type;
+        this.msgData = msgData;
+        this.endGame = true;
     }
 
     public ServerMessage(ServerMessageType type, Integer game) {
@@ -53,6 +60,10 @@ public class ServerMessage {
 
     public Integer getGame() {
         return game;
+    }
+
+    public Boolean gameOver() {
+        return endGame;
     }
 
     @Override

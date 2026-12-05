@@ -102,7 +102,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             String winner = handler.resign(userGameCommand.getAuthToken(), userGameCommand.getUsername(), userGameCommand.getGameID());
             String msg = userGameCommand.getUsername() + " has resigned. " + winner + "has won!";
-            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
+            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg, true);
             connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
         } catch (Exception e) {
             System.out.println(e.getMessage());

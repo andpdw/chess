@@ -1,9 +1,6 @@
 package client;
 
-import chess.ChessGame;
-import chess.ChessMove;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import com.google.gson.Gson;
 import model.*;
 import websocket.NotificationReceiver;
@@ -25,6 +22,7 @@ public class ChessClient {
     private String playerColor = null;
     private Integer currentGameId = null;
     private Boolean checkingResign = false;
+    private String currentGameStatus = null;
     private final Map<Character, Integer> colMappings = new HashMap<>(Map.of(
             'a', 1,
             'b', 2,
@@ -351,6 +349,7 @@ public class ChessClient {
         currentGameId = null;
         gameState = GameState.LOGGED_IN;
         playerColor = null;
+        currentGameStatus = null;
     }
 
     public void redraw() {
@@ -362,6 +361,9 @@ public class ChessClient {
     public void makeMove(String... params) {
         resigningCheck();
         isPlayingGame();
+        if (currentGameStatus != null) {
+            throw new InvalidParameters("Invalid input the game is over: " + currentGameStatus);
+        }
         if (params.length != 2) {
             throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
         }
@@ -410,6 +412,10 @@ public class ChessClient {
         }
         System.out.println(formatMessage("Continuing with normal gameplay"));
         checkingResign = false;
+    }
+
+    public void setGameOver(String gameStatus) {
+        currentGameStatus = gameStatus;
     }
 
     public void showValidMoves(String... params) {
