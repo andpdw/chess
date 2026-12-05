@@ -14,6 +14,7 @@ public class ChessGame {
     private TeamColor teamTurn;
     private ChessBoard boardInternal;
     private String winner = null;
+    private boolean stalemate = false;
 
     public ChessGame() {
         teamTurn = TeamColor.WHITE;
@@ -241,6 +242,10 @@ public class ChessGame {
     }
 
     public void resign(TeamColor teamColor) {
+        setWinner(teamColor);
+    }
+
+    public void setWinner(TeamColor teamColor) {
         if (teamColor == TeamColor.WHITE) {
             winner = "BLACK";
         } else {

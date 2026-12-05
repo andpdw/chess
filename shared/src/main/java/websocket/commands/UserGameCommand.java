@@ -1,5 +1,7 @@
 package websocket.commands;
 
+import chess.ChessMove;
+
 import java.util.Objects;
 
 /**
@@ -13,9 +15,9 @@ public class UserGameCommand {
     private final CommandType commandType;
     private final Integer gameID;
     private String authToken;
-    private JoinType joinType;
     private String username;
     private String msg;
+    private ChessMove move;
 
     public UserGameCommand(CommandType commandType, String authToken, Integer gameID) {
         this.commandType = commandType;
@@ -38,9 +40,12 @@ public class UserGameCommand {
         this.msg = msg;
     }
 
-    public UserGameCommand(CommandType commandType, Integer gameID) {
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, ChessMove move, String msg) {
         this.commandType = commandType;
+        this.authToken = authToken;
         this.gameID = gameID;
+        this.msg = msg;
+        this.move = move;
     }
 
     public enum CommandType {
@@ -49,11 +54,6 @@ public class UserGameCommand {
         MAKE_MOVE,
         LEAVE,
         RESIGN
-    }
-
-    public enum JoinType {
-        OBSERVE,
-        PLAY
     }
 
     public CommandType getCommandType() {
@@ -68,16 +68,16 @@ public class UserGameCommand {
         return gameID;
     }
 
-    public JoinType getJoinType() {
-        return joinType;
-    }
-
     public String getUsername() {
         return username;
     }
 
     public String getMsg() {
         return msg;
+    }
+
+    public ChessMove getMove() {
+        return move;
     }
 
     @Override

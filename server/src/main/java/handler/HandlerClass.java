@@ -1,5 +1,6 @@
 package handler;
 
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.InvalidMoveException;
 import dataaccess.ConnectionError;
@@ -91,6 +92,14 @@ public class HandlerClass {
         } catch (ConnectionError e) {
             throw new ConnectionError(toString());
         }
+    }
+
+    public ChessGame.TeamColor inCheck(Integer gameId) {
+        return service.inCheck(gameId);
+    }
+
+    public String inCheckMate(Integer gameId) {
+        return service.inCheckMate(gameId);
     }
 
     public void checkIfAuthorized(String authToken) {

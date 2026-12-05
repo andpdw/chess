@@ -37,6 +37,12 @@ public class ServerMessage {
         this.game = game;
     }
 
+    public ServerMessage(ServerMessageType type, Integer game, String msg) {
+        this.serverMessageType = type;
+        this.game = game;
+        this.msgData = msg;
+    }
+
     public ServerMessageType getServerMessageType() {
         return this.serverMessageType;
     }

@@ -164,15 +164,55 @@ public class Service {
         }
     }
 
+    public ChessGame.TeamColor inCheck(Integer gameId) {
+        try {
+            GameData gameData = dataBase.getGameData(gameId);
+            ChessGame chessGame = gameData.getGame();
+            if (chessGame.isInCheck(ChessGame.TeamColor.WHITE)) {
+                return ChessGame.TeamColor.WHITE;
+            }
+            if (chessGame.isInCheck(ChessGame.TeamColor.BLACK)) {
+                return ChessGame.TeamColor.BLACK;
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return null;
+        }
+    }
+
+    public String inCheckMate(Integer gameId) {
+        try {
+            GameData gameData = dataBase.getGameData(gameId);
+            ChessGame chessGame = gameData.getGame();
+            if (chessGame.isInCheckmate(ChessGame.TeamColor.WHITE)) {
+                chessGame.setWinner(ChessGame.TeamColor.BLACK);
+                dataBase.setGameData(new GameData(gameData, chessGame));
+                return gameData.getBlackUsername();
+            }
+            if (chessGame.isInCheckmate(ChessGame.TeamColor.BLACK)) {
+                chessGame.setWinner(ChessGame.TeamColor.WHITE);
+                dataBase.setGameData(new GameData(gameData, chessGame));
+                return gameData.getWhiteUsername();
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return null;
+        }
+    }
+
     public String resign(String username, Integer gameId) {
         try {
             GameData gameData = dataBase.getGameData(gameId);
             ChessGame chessGame = gameData.getGame();
             if (gameData.getBlackUsername().equals(username)) {
                 chessGame.resign(ChessGame.TeamColor.BLACK);
+                dataBase.setGameData(new GameData(gameData, chessGame));
                 return gameData.getWhiteUsername() + " (White) ";
             } else if (gameData.getWhiteUsername().equals(username)){
                 chessGame.resign(ChessGame.TeamColor.WHITE);
+                dataBase.setGameData(new GameData(gameData, chessGame));
                 return gameData.getBlackUsername() + " (Black) ";
             } else {
                 throw new BadRequestException("Username is not in the game");

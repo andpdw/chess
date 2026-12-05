@@ -1,6 +1,7 @@
 package server.websocket;
 
 
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
@@ -68,10 +69,28 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void makeMove(Connection connection, UserGameCommand userGameCommand) {
         try {
-            ChessMove chessMove = new Gson().fromJson(userGameCommand.getMsg(), ChessMove.class);
+            ChessMove chessMove = userGameCommand.getMove();
             handler.makeMove(userGameCommand.getAuthToken(), chessMove, userGameCommand.getGameID());
-            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
-            connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
+            ChessGame.TeamColor teamInCheck = handler.inCheck(userGameCommand.getGameID());
+            String winningTeam = handler.inCheckMate(userGameCommand.getGameID());
+            if (winningTeam != null) {
+                String msg = "Checkmate! " + winningTeam + " has won!";
+                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
+                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
+            } else if (teamInCheck != null) {
+                String msg;
+                if (teamInCheck == ChessGame.TeamColor.WHITE) {
+                    msg = "WHITE";
+                } else {
+                    msg = "BLACK";
+                }
+                msg += " is in check.";
+                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
+                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
+            } else {
+                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
+                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
+            }
         } catch (InvalidMoveException e) {
             String msg = e.getMessage();
             ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg);

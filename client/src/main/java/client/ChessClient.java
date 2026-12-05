@@ -293,7 +293,13 @@ public class ChessClient {
             printGame(gameID);
         } catch (ResponseException e) {
             System.out.println(errorJsonToString(e.getMessage()));
+            playerColor = null;
+            gameState = GameState.LOGGED_IN;
+            currentGameId = null;
         } catch (InvalidParameters e) {
+            playerColor = null;
+            gameState = GameState.LOGGED_IN;
+            currentGameId = null;
             throw new InvalidParameters(e.getMessage());
         }
     }
