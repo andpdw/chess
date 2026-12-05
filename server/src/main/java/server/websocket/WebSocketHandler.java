@@ -73,6 +73,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             handler.makeMove(userGameCommand.getAuthToken(), chessMove, userGameCommand.getGameID());
             ChessGame.TeamColor teamInCheck = handler.inCheck(userGameCommand.getGameID());
             String winningTeam = handler.inCheckMate(userGameCommand.getGameID());
+            ChessGame.TeamColor teamInStalemate = handler.inStalemate(userGameCommand.getGameID());
             if (winningTeam != null) {
                 String msg = "Checkmate! " + winningTeam + " has won!";
                 ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
@@ -85,6 +86,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     msg = "BLACK";
                 }
                 msg += " is in check.";
+                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
+                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
+            } else if (teamInStalemate != null) {
+                String msg = teamInStalemate + " is in stalemate";
                 ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
                 connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
             } else {

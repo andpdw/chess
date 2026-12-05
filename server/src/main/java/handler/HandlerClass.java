@@ -102,6 +102,10 @@ public class HandlerClass {
         return service.inCheckMate(gameId);
     }
 
+    public ChessGame.TeamColor inStalemate(Integer gameId) {
+        return service.inStalemate(gameId);
+    }
+
     public void checkIfAuthorized(String authToken) {
         try {
             if (!service.authorized(authToken)) {

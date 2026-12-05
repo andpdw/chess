@@ -202,6 +202,23 @@ public class Service {
         }
     }
 
+    public ChessGame.TeamColor inStalemate(Integer gameId) {
+        try {
+            GameData gameData = dataBase.getGameData(gameId);
+            ChessGame chessGame = gameData.getGame();
+            if (chessGame.isInStalemate(ChessGame.TeamColor.WHITE)) {
+                return ChessGame.TeamColor.WHITE;
+            }
+            if (chessGame.isInStalemate(ChessGame.TeamColor.BLACK)) {
+                return ChessGame.TeamColor.BLACK;
+            }
+            return null;
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return null;
+        }
+    }
+
     public String resign(String username, Integer gameId) {
         try {
             GameData gameData = dataBase.getGameData(gameId);
