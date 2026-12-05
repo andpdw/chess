@@ -50,6 +50,16 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
+    public void observe(String authToken, Integer gameId, String username) {
+        try {
+            String msg = username + " is observing gameId: " + gameId;
+            var command = new UserGameCommand(UserGameCommand.CommandType.OBSERVE, authToken, chessClient.convertId(gameId), username, msg);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     public void move(Integer gameId, String authToken, ChessMove chessMove) {
         try {
             var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameId, new Gson().toJson(chessMove));

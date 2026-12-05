@@ -29,6 +29,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         var connection = new SessionConnection(ctx.session);
         if (userGameCommand.getCommandType() == UserGameCommand.CommandType.CONNECT) {
             join(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
+        } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.OBSERVE) {
+            observe(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
             makeMove(connection, userGameCommand);
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
@@ -44,6 +46,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void join(Connection connection, Integer gameId, String msg) {
+        connections.add(connection, gameId);
+        System.out.println(msg);
+        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
+        connections.broadcastGame(gameId, serverMessage, connection);
+    }
+
+    private void observe(Connection connection, Integer gameId, String msg) {
         connections.add(connection, gameId);
         System.out.println(msg);
         ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);

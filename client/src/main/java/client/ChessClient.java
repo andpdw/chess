@@ -324,8 +324,10 @@ public class ChessClient {
             for (GameData game : gameDataList) {
                 if (internalGameId == game.getID()) {
                     System.out.println("Observing the following game:");
-                    System.out.println(new BoardOutput().displayBoard(null, game));
+                    ws.observe(authToken, publicGameId, username);
                     gameState = GameState.OBSERVING;
+                    currentGameId = internalGameId;
+                    printGame(currentGameId);
                 }
             }
         } catch (ResponseException e) {
