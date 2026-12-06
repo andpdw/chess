@@ -342,8 +342,6 @@ public class ChessClient {
         resigningCheck();
         isInGame();
         System.out.println("Leaving Game");
-        JoinGameData joinGameData = new JoinGameData(playerColor, currentGameId);
-        server.leaveGame(joinGameData, authToken);
         ws.leave(authToken, currentGameId, username);
         currentGameId = null;
         gameState = GameState.LOGGED_IN;
@@ -359,10 +357,6 @@ public class ChessClient {
 
     public void makeMove(String... params) {
         resigningCheck();
-        isPlayingGame();
-        if (currentGameStatus != null) {
-            throw new InvalidParameters("Invalid input the game is over: " + currentGameStatus);
-        }
         if (params.length != 2) {
             throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
         }

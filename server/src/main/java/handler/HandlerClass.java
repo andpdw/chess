@@ -132,9 +132,6 @@ public class HandlerClass {
             return service.makeMove(chessMove, gameId, authToken);
         } catch (InvalidMoveException e) {
             throw new InvalidMoveException(e.getMessage());
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-            return null;
         }
     }
 

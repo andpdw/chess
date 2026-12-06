@@ -64,7 +64,11 @@ public class ServerMessage {
     }
 
     public String getMsgData() {
-        return message;
+        if (serverMessageType == ServerMessageType.ERROR) {
+            return errorMessage;
+        } else {
+            return message;
+        }
     }
 
     public Integer getGame() {

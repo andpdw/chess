@@ -91,7 +91,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             checkAuthorized(userGameCommand.getAuthToken());
             ChessMove chessMove = userGameCommand.getMove();
             handler.makeMove(userGameCommand.getAuthToken(), chessMove, userGameCommand.getGameID());
-            String notificationMessage = userGameCommand.getUsername() + " made a move.";
+            String notificationMessage = handler.getUsername(userGameCommand.getAuthToken()) + " made a move.";
             ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notificationMessage);
             connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
 

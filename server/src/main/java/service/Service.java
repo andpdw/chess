@@ -178,8 +178,8 @@ public class Service {
         try {
             GameData gameData = dataBase.getGameData(gameId);
             ChessGame chessGame = gameData.getGame();
-            if (!gameData.nextUsername().equals(dataBase.getAuthData(authToken).getUsername())) {
-                throw new InvalidMoveException("Incorrect team");
+            if (!Objects.equals(gameData.nextUsername(), dataBase.getAuthData(authToken).getUsername())) {
+                throw new InvalidMoveException("It is the other teams turn");
             }
 
             ChessGame.TeamColor movingTeam = chessGame.getTeamTurn();
@@ -188,9 +188,6 @@ public class Service {
             return movingTeam;
         } catch (InvalidMoveException e) {
             throw new InvalidMoveException(e.getMessage());
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-            return null;
         }
     }
 
