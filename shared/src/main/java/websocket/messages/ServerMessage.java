@@ -1,7 +1,6 @@
 package websocket.messages;
 
 import com.google.gson.Gson;
-import model.GameData;
 
 import java.util.Objects;
 
@@ -14,7 +13,8 @@ import java.util.Objects;
 public class ServerMessage {
     private static Gson GSON = new Gson();
     ServerMessageType serverMessageType;
-    String msgData;
+    String message;
+    String errorMessage;
     Integer game;
     Boolean endGame = false;
 
@@ -24,18 +24,23 @@ public class ServerMessage {
         NOTIFICATION
     }
 
-    public ServerMessage(ServerMessageType type) {
+    public ServerMessage(ServerMessageType type, String message) {
+        if (type == ServerMessageType.ERROR) {
+            this.errorMessage = message;
+        } else {
+            this.message = message;
+        }
         this.serverMessageType = type;
     }
 
-    public ServerMessage(ServerMessageType type, String msgData) {
+    public ServerMessage(ServerMessageType type, String message, Boolean endGame) {
+        if (type == ServerMessageType.ERROR) {
+            this.errorMessage = message;
+        } else {
+            this.message = message;
+        }
         this.serverMessageType = type;
-        this.msgData = msgData;
-    }
-
-    public ServerMessage(ServerMessageType type, String msgData, Boolean endGame) {
-        this.serverMessageType = type;
-        this.msgData = msgData;
+        this.message = message;
         this.endGame = true;
     }
 
@@ -45,9 +50,13 @@ public class ServerMessage {
     }
 
     public ServerMessage(ServerMessageType type, Integer game, String msg) {
+        if (type == ServerMessageType.ERROR) {
+            this.errorMessage = msg;
+        } else {
+            this.message = msg;
+        }
         this.serverMessageType = type;
         this.game = game;
-        this.msgData = msg;
     }
 
     public ServerMessageType getServerMessageType() {
@@ -55,7 +64,7 @@ public class ServerMessage {
     }
 
     public String getMsgData() {
-        return msgData;
+        return message;
     }
 
     public Integer getGame() {

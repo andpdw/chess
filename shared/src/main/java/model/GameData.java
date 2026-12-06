@@ -62,4 +62,12 @@ public class GameData {
     public void removeWhiteUserName() {
         whiteUsername = "";
     }
+
+    public String nextUsername() {
+        if (game.getTeamTurn() == ChessGame.TeamColor.WHITE) {
+            return whiteUsername;
+        } else {
+            return blackUsername;
+        }
+    }
 }

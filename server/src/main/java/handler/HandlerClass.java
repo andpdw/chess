@@ -10,6 +10,7 @@ import model.UserData;
 import model.JoinGameData;
 import model.LoginData;
 import server.websocket.Connection;
+import service.BadRequestException;
 import service.Service;
 
 import java.util.List;
@@ -85,13 +86,22 @@ public class HandlerClass {
         }
     }
 
-    public void leaveGame(String authToken, JoinGameData joinGameData) {
+    public void leaveGame(String authToken, Integer gameId) {
         try {
             checkIfAuthorized(authToken);
-            service.leaveGame(joinGameData);
+            String username = getUsername(authToken);
+            ChessGame.TeamColor teamColor = service.getTeamColor(username, gameId);
+            String team = null;
+            if (teamColor == ChessGame.TeamColor.WHITE) {
+                team = "WHITE";
+            } else if (teamColor == ChessGame.TeamColor.BLACK) {
+                team = "BLACK";
+            }
+            JoinGameData leaveGameData = new JoinGameData(team, gameId);
+            service.leaveGame(leaveGameData);
         } catch (ConnectionError e) {
             throw new ConnectionError(toString());
-        }
+        };
     }
 
     public ChessGame.TeamColor inCheck(Integer gameId) {
@@ -116,21 +126,33 @@ public class HandlerClass {
         }
     }
 
-    public void makeMove(String authToken, ChessMove chessMove, Integer gameId) throws InvalidMoveException {
+    public ChessGame.TeamColor makeMove(String authToken, ChessMove chessMove, Integer gameId) throws InvalidMoveException {
         try {
             checkIfAuthorized(authToken);
-            service.makeMove(chessMove, gameId);
+            return service.makeMove(chessMove, gameId, authToken);
         } catch (InvalidMoveException e) {
             throw new InvalidMoveException(e.getMessage());
         } catch (Exception e) {
             System.out.println(e.getMessage());
+            return null;
         }
     }
 
-    public String resign(String authToken, String username, Integer gameId) {
+    public String getUsername(String authToken) {
+        try {
+            return service.getUsername(authToken);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return null;
+        }
+    }
+
+    public String resign(String authToken, Integer gameId) {
         try {
             checkIfAuthorized(authToken);
-            return service.resign(username, gameId);
+            return service.resign(service.getUsername(authToken), gameId);
+        } catch (BadRequestException e) {
+            throw new BadRequestException(e.getMessage());
         } catch (Exception e) {
             System.out.println(e.getMessage());
             return null;

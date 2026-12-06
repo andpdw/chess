@@ -192,7 +192,7 @@ public class Server {
         try {
             String authToken = ctx.header("authorization");
             JoinGameData joinGameData = getBodyObject(ctx, JoinGameData.class);
-            handler.leaveGame(authToken, joinGameData);
+            handler.leaveGame(authToken, joinGameData.getGameID());
         } catch (Exception e) {
             ctx.json(exceptionToJson(e));
             ctx.status(500);

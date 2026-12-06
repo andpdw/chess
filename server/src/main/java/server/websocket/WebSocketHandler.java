@@ -6,7 +6,10 @@ import chess.ChessMove;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import handler.HandlerClass;
+import handler.UnauthorizedException;
 import io.javalin.websocket.*;
+import model.JoinGameData;
+import service.BadRequestException;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
@@ -29,13 +32,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         UserGameCommand userGameCommand = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         var connection = new SessionConnection(ctx.session);
         if (userGameCommand.getCommandType() == UserGameCommand.CommandType.CONNECT) {
-            join(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
+            join(connection, userGameCommand);
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.OBSERVE) {
             observe(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
             makeMove(connection, userGameCommand);
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
-            leave(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
+            leave(connection, userGameCommand);
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.RESIGN) {
             resign(connection, userGameCommand);
         }
@@ -43,41 +46,64 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     public void handleClose(WsCloseContext ctx) {
         System.out.println("Websocket Server Closed");
-        leave(new SessionConnection(ctx.session), null, null);
+        leave(new SessionConnection(ctx.session), null);
     }
 
-    private void join(Connection connection, Integer gameId, String msg) {
-        connections.add(connection, gameId);
-        System.out.println(msg);
-        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
-        connections.broadcastGame(gameId, serverMessage, connection);
+    private void join(Connection connection, UserGameCommand userGameCommand) {
+        try {
+            checkAuthorized(userGameCommand.getAuthToken());
+            JoinGameData joinGameData = new JoinGameData(userGameCommand.getMsg(), userGameCommand.getGameID());
+            handler.joinGame(userGameCommand.getAuthToken(), joinGameData);
+            connections.add(connection, userGameCommand.getGameID());
+            System.out.println(userGameCommand.getMsg());
+            ServerMessage broadcastServerMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "game joined");
+            ServerMessage loadGameServerMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), userGameCommand.getMsg());
+            connections.broadcastGame(userGameCommand.getGameID(), broadcastServerMessage, connection);
+            connections.sendToConnection(connection, loadGameServerMessage);
+        } catch (Exception e) {
+            sendError(connection, e.getMessage());
+        }
     }
 
     private void observe(Connection connection, Integer gameId, String msg) {
         connections.add(connection, gameId);
         System.out.println(msg);
         ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
-        connections.broadcastGame(gameId, serverMessage, connection);
+        connections.broadcastGame(gameId, serverMessage);
     }
 
-    private void leave(Connection connection, Integer gameId, String msg) {
-        connections.remove(connection);
-        System.out.println(msg);
-        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
-        connections.broadcastGame(gameId, serverMessage, connection);
+    private void leave(Connection connection, UserGameCommand userGameCommand) {
+        try {
+            connections.remove(connection);
+            handler.leaveGame(userGameCommand.getAuthToken(), userGameCommand.getGameID());
+            String msg = handler.getUsername(userGameCommand.getAuthToken()) + " has left the game";
+            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
+            connections.broadcastGame(userGameCommand.getGameID(), serverMessage);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     private void makeMove(Connection connection, UserGameCommand userGameCommand) {
         try {
+            checkAuthorized(userGameCommand.getAuthToken());
             ChessMove chessMove = userGameCommand.getMove();
             handler.makeMove(userGameCommand.getAuthToken(), chessMove, userGameCommand.getGameID());
+            String notificationMessage = userGameCommand.getUsername() + " made a move.";
+            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notificationMessage);
+            connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
+
             ChessGame.TeamColor teamInCheck = handler.inCheck(userGameCommand.getGameID());
             String winningTeam = handler.inCheckMate(userGameCommand.getGameID());
             ChessGame.TeamColor teamInStalemate = handler.inStalemate(userGameCommand.getGameID());
+
             if (winningTeam != null) {
                 String msg = "Checkmate! " + winningTeam + " has won!";
-                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
-                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
+                ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
+                ServerMessage gameWonMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
+                connections.broadcastGame(userGameCommand.getGameID(), loadGameMessage);
+                connections.broadcastGame(userGameCommand.getGameID(), gameWonMessage);
+
             } else if (teamInCheck != null) {
                 String msg;
                 if (teamInCheck == ChessGame.TeamColor.WHITE) {
@@ -86,17 +112,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     msg = "BLACK";
                 }
                 msg += " is in check.";
-                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
-                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
+                ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
+                connections.broadcastGame(userGameCommand.getGameID(), loadGameMessage);
             } else if (teamInStalemate != null) {
                 String msg = teamInStalemate + " is in stalemate";
-                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
-                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
+                ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);
+                connections.broadcastGame(userGameCommand.getGameID(), loadGameMessage);
             } else {
-                ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
-                connections.broadcastGame(userGameCommand.getGameID(), serverMessage, connection);
+                ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
+                connections.broadcastGame(userGameCommand.getGameID(), loadGameMessage);
             }
-        } catch (InvalidMoveException e) {
+        } catch (InvalidMoveException | UnauthorizedException e) {
             String msg = e.getMessage();
             ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg);
             connections.sendToConnection(connection, serverMessage);
@@ -105,12 +131,23 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void resign(Connection connection, UserGameCommand userGameCommand) {
         try {
-            String winner = handler.resign(userGameCommand.getAuthToken(), userGameCommand.getUsername(), userGameCommand.getGameID());
+            String winner = handler.resign(userGameCommand.getAuthToken(), userGameCommand.getGameID());
             String msg = userGameCommand.getUsername() + " has resigned. " + winner + "has won!";
             ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg, true);
-            connections.broadcastGame(userGameCommand.getGameID(), serverMessage, null);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
+            connections.broadcastGame(userGameCommand.getGameID(), serverMessage);
+        } catch (BadRequestException e) {
+            String msg = e.getMessage();
+            ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg);
+            connections.sendToConnection(connection, serverMessage);
         }
+    }
+
+    private void sendError(Connection connection, String msg) {
+        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.ERROR, msg);
+        connections.sendToConnection(connection, serverMessage);
+    }
+
+    private void checkAuthorized(String authToken) {
+        handler.checkIfAuthorized(authToken);
     }
 }

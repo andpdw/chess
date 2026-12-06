@@ -1,6 +1,7 @@
 package websocket.commands;
 
 import chess.ChessMove;
+import model.JoinGameData;
 
 import java.util.Objects;
 
@@ -16,7 +17,7 @@ public class UserGameCommand {
     private final Integer gameID;
     private String authToken;
     private String username;
-    private String msg;
+    private String message;
     private ChessMove move;
 
     public UserGameCommand(CommandType commandType, String authToken, Integer gameID) {
@@ -25,26 +26,26 @@ public class UserGameCommand {
         this.gameID = gameID;
     }
 
-    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String username, String msg) {
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String username, String message) {
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
         this.username = username;
-        this.msg = msg;
+        this.message = message;
     }
 
-    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String msg) {
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String message) {
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
-        this.msg = msg;
+        this.message = message;
     }
 
-    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, ChessMove move, String msg) {
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, ChessMove move, String message) {
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
-        this.msg = msg;
+        this.message = message;
         this.move = move;
     }
 
@@ -73,7 +74,7 @@ public class UserGameCommand {
     }
 
     public String getMsg() {
-        return msg;
+        return message;
     }
 
     public ChessMove getMove() {

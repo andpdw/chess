@@ -17,11 +17,15 @@ public class ConnectionManager {
         connections.remove(connection);
     }
 
+    public void broadcastGame(Integer gameId, ServerMessage serverMessage) {
+        broadcastGame(gameId, serverMessage, null);
+    }
+
     public void broadcastGame(Integer gameId, ServerMessage serverMessage, Connection excludeConnection) {
         for (Connection connection : connections.keySet()) {
             if (!connection.isOpen()) {
                 connections.remove(connection);
-            } else if (Objects.equals(connections.get(connection), gameId) && connection != excludeConnection) {
+            } else if (Objects.equals(connections.get(connection), gameId) && !connection.equals(excludeConnection)) {
                 connection.send(serverMessage.toString());
             }
         }

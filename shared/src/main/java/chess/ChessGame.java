@@ -96,6 +96,9 @@ public class ChessGame {
         if (boardInternal.getPiece(move.getStartPosition()).getTeamColor() != teamTurn) {
             throw new InvalidMoveException("Turn out of order");
         }
+        if (winner != null || stalemate) {
+            throw new InvalidMoveException("Game is over");
+        }
         boolean valid = false;
         for (ChessMove moveTest : validMoves) {
             if (move.equals(moveTest)) {
@@ -274,11 +277,5 @@ public class ChessGame {
     @Override
     public String toString() {
         return boardInternal.toString() + "\nTeam Turn: " + teamTurn;
-    }
-
-    public static void main(String[] args) {
-        ChessGame game = new ChessGame();
-        System.out.print(game.toString());
-        System.out.print(game.isInCheck(TeamColor.WHITE));
     }
 }

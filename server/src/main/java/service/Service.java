@@ -151,16 +151,46 @@ public class Service {
         }
     }
 
-    public void makeMove(ChessMove chessMove, Integer gameId) throws InvalidMoveException {
+    public String getUsername(String authToken) {
+        try {
+            return dataBase.getAuthData(authToken).getUsername();
+        } catch (ConnectionError e) {
+            throw new ConnectionError(e.toString());
+        }
+    }
+
+    public ChessGame.TeamColor getTeamColor(String username, Integer gameId) {
+        try {
+            GameData gameData = dataBase.getGameData(gameId);
+            if (username.equals(gameData.getWhiteUsername())) {
+                return ChessGame.TeamColor.WHITE;
+            } else if (username.equals(gameData.getBlackUsername())) {
+                return ChessGame.TeamColor.BLACK;
+            } else {
+                return null;
+            }
+        } catch (ConnectionError e) {
+            throw new ConnectionError(e.toString());
+        }
+    }
+
+    public ChessGame.TeamColor makeMove(ChessMove chessMove, Integer gameId, String authToken) throws InvalidMoveException {
         try {
             GameData gameData = dataBase.getGameData(gameId);
             ChessGame chessGame = gameData.getGame();
+            if (!gameData.nextUsername().equals(dataBase.getAuthData(authToken).getUsername())) {
+                throw new InvalidMoveException("Incorrect team");
+            }
+
+            ChessGame.TeamColor movingTeam = chessGame.getTeamTurn();
             chessGame.makeMove(chessMove);
             dataBase.setGameData(new GameData(gameData, chessGame));
+            return movingTeam;
         } catch (InvalidMoveException e) {
             throw new InvalidMoveException(e.getMessage());
         } catch (Exception e) {
             System.out.println(e.getMessage());
+            return null;
         }
     }
 
@@ -223,6 +253,12 @@ public class Service {
         try {
             GameData gameData = dataBase.getGameData(gameId);
             ChessGame chessGame = gameData.getGame();
+            if (username == null) {
+                throw new BadRequestException("User not in game");
+            }
+            if (chessGame.getWinner() != null) {
+                throw new BadRequestException("Game is already over");
+            }
             if (gameData.getBlackUsername().equals(username)) {
                 chessGame.resign(ChessGame.TeamColor.BLACK);
                 dataBase.setGameData(new GameData(gameData, chessGame));

@@ -1,5 +1,7 @@
 package model;
 
+import chess.ChessGame;
+
 import java.util.Objects;
 
 public class JoinGameData {
@@ -17,6 +19,16 @@ public class JoinGameData {
 
     public int getGameID() {
         return gameID;
+    }
+
+    public ChessGame.TeamColor getTeamColor() {
+        if (Objects.equals(playerColor, "WHITE")) {
+            return ChessGame.TeamColor.WHITE;
+        } else if (Objects.equals(playerColor, "BLACK")){
+            return ChessGame.TeamColor.BLACK;
+        } else {
+            return null;
+        }
     }
 
     public boolean validData() {
