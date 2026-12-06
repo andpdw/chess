@@ -40,10 +40,9 @@ public class WebSocketFacade extends Endpoint {
         System.out.println("WS was connected");
     }
 
-    public void connect(String authToken, Integer gameId, String username) {
+    public void connect(String authToken, Integer gameId, String teamColor) {
         try {
-            String msg = username + " joined gameId: " + gameId;
-            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, chessClient.convertId(gameId), username, msg);
+            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, chessClient.convertId(gameId), teamColor);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch (Exception e) {
             System.out.println(e.getMessage());

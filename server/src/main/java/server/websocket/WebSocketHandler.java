@@ -55,11 +55,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             JoinGameData joinGameData = new JoinGameData(userGameCommand.getMsg(), userGameCommand.getGameID());
             handler.joinGame(userGameCommand.getAuthToken(), joinGameData);
             connections.add(connection, userGameCommand.getGameID());
-            System.out.println(userGameCommand.getMsg());
-            ServerMessage broadcastServerMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, "game joined");
-            ServerMessage loadGameServerMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), userGameCommand.getMsg());
+
+            String notificationMsg = handler.getUsername(userGameCommand.getAuthToken()) + " joined the game.";
+            ServerMessage broadcastServerMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notificationMsg);
+            ServerMessage loadGameServerMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
             connections.broadcastGame(userGameCommand.getGameID(), broadcastServerMessage, connection);
             connections.sendToConnection(connection, loadGameServerMessage);
+
         } catch (Exception e) {
             sendError(connection, e.getMessage());
         }

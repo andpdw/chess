@@ -11,10 +11,7 @@ public class NotificationReceiver {
     }
 
     public void notify(ServerMessage serverMessage) {
-        if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION && serverMessage.gameOver()) {
-            System.out.println(serverMessage.getMsgData());
-            chessClient.setGameOver(serverMessage.getMsgData());
-        } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
+        if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
             System.out.println(serverMessage.getMsgData());
         } else if (serverMessage.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
             chessClient.printGame(serverMessage.getGame());
