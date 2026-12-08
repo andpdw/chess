@@ -1,15 +1,12 @@
 package client;
-
 import chess.*;
 import com.google.gson.Gson;
 import model.*;
 import websocket.NotificationReceiver;
 import websocket.WebSocketFacade;
-
 import java.util.*;
 
 public class ChessClient {
-
     private ServerFacade server;
     private WebSocketFacade ws;
     private String authToken;
@@ -22,11 +19,13 @@ public class ChessClient {
     private String playerColor = null;
     private Integer currentGameId = null;
     private Boolean checkingResign = false;
+    private ArrayList<ChessMove> validMoves;
+    private Boolean gettingPromotion = false;
+    private ChessPosition startPos = null;
+    private ChessPosition endPos = null;
     private String currentGameStatus = null;
     private final Map<Character, Integer> colMappings = new HashMap<>(Map.of('a', 1, 'b', 2, 'c', 3, 'd', 4, 'e', 5, 'f', 6, 'g', 7, 'h', 8));
-
     public enum GameState {LOGGED_OUT, LOGGED_IN, IN_GAME, OBSERVING}
-
     public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
         NotificationReceiver notificationReceiver = new NotificationReceiver(this);
@@ -35,7 +34,6 @@ public class ChessClient {
         scannedGames = false;
         username = null;
     }
-
     public void run() {
         System.out.print(defaultColors);
         System.out.println("Welcome to my chess game! Sign in or register to start, or type \"help\" for more options.");
@@ -65,6 +63,7 @@ public class ChessClient {
                 } else if (command.equals("no")) {resignFalse();
                 } else if (command.equals("moves")) {showValidMoves(params);
                 } else if (command.equals("help")) {help();
+                } else if (command.equals("q") || command.equals("r") ||command.equals("k") || command.equals("b")) {getPromotion(params);
                 } else if (command.equals("quit")) {break;
                 } else {System.out.println("Unknown command, please try again or type \"help\" for more options");
                 }
@@ -73,7 +72,6 @@ public class ChessClient {
             }
         }
     }
-
     public void help() {
         String commandColor = "\u001b[32;40m";
         String descriptionColor = "\u001b[31;40m";
@@ -325,30 +323,57 @@ public class ChessClient {
         if (params.length != 2) {
             throw new InvalidParameters("Incorrect number of parameters, type \"help\" for more information");
         }
-
         ChessPosition startPos = getChessPosition(params[0]);
         ChessPosition endPos = getChessPosition(params[1]);
         if (startPos == null || endPos == null) {
             throw new InvalidParameters("Invalid move. Should be input in the format colrow, for example a1");
         }
-
-        ArrayList<ChessMove> validMoves = (ArrayList<ChessMove>) getValidMoves(getGameData(currentGameId), startPos);
+        validMoves = (ArrayList<ChessMove>) getValidMoves(getGameData(currentGameId), startPos);
         ChessMove chessMove = null;
         if (getGameData(currentGameId).getGame().getBoard().getPiece(startPos) == null) {
             throw new InvalidParameters("Invalid move, there is no piece at that position");
         }
+        int numOfValid = 0;
         for (ChessMove move : validMoves) {
             if (move.getEndPosition().equals(endPos)) {
                 chessMove = new ChessMove(move);
+                numOfValid += 1;
+            }
+        }
+        if (chessMove == null) {throw new InvalidParameters("The piece at " + params[0] + " can not move to " + params[1] + " please try again");}
+        if (numOfValid > 1) {
+            this.startPos = startPos;
+            this.endPos = endPos;
+            System.out.println("What piece would you like to promote to? (q, k, r, b)");
+            gettingPromotion = true;
+        }
+    }
+    public ChessMove getPromotion(String... params) {
+        if (!gettingPromotion) {throw new InvalidParameters("Unknown command, please try again or type \\\"help\\\" for more option");}
+        if (params.length != 1) {throw new InvalidParameters("Invalid number of arguments");}
+        ChessPiece.PieceType promotion = null;
+        switch (params[0]){
+            case "q": promotion = ChessPiece.PieceType.QUEEN;
+            case "k": promotion = ChessPiece.PieceType.KNIGHT;
+            case "b": promotion = ChessPiece.PieceType.BISHOP;
+            case "r": promotion = ChessPiece.PieceType.ROOK;
+        }
+
+        if (promotion == null) {
+            throw new InvalidParameters("That is not a valid piece try again");
+        }
+
+        for (ChessMove move : validMoves) {
+            if (move.getStartPosition().equals(startPos) && move.getEndPosition().equals(endPos) && move.getPromotionPiece().equals(promotion)) {
+                ws.move(currentGameId, authToken, move);
+                gettingPromotion = false;
+                startPos = null;
+                endPos = null;
+                validMoves = null;
                 break;
             }
         }
-
-        if (chessMove == null) {
-            throw new InvalidParameters("The piece at " + params[0] + " can not move to " + params[1] + " please try again");
-        }
-
-        ws.move(currentGameId, authToken, chessMove);
+        throw new InvalidParameters("Could not find a piece");
     }
 
     public void resign() {
@@ -405,11 +430,7 @@ public class ChessClient {
         }
         return chessPosition;
     }
-
-    public Integer convertId(Integer publicGameId) {
-        return gameIdMapping.get(publicGameId);
-    }
-
+    public Integer convertId(Integer publicGameId) {return gameIdMapping.get(publicGameId);}
     public GameData getGameData(Integer internalGameId) {
         List<GameData> gameDataList = server.listGames(authToken);
         for (GameData game : gameDataList) {
@@ -419,7 +440,6 @@ public class ChessClient {
         }
         return null;
     }
-
     public void printGame(Integer gameId, Collection<ChessMove> validMoves) {
         List<GameData> gameDataList = server.listGames(authToken);
         GameData gameData = null;
@@ -429,17 +449,10 @@ public class ChessClient {
                 break;
             }
         }
-        if (validMoves != null) {
-            System.out.println(new BoardOutput().displayBoard(playerColor, gameData, validMoves));
-        } else {
-            System.out.println(new BoardOutput().displayBoard(playerColor, gameData));
-        }
+        if (validMoves != null) {System.out.println(new BoardOutput().displayBoard(playerColor, gameData, validMoves));
+        } else {System.out.println(new BoardOutput().displayBoard(playerColor, gameData));}
     }
-
-    public void printGame(Integer gameId) {
-        printGame(gameId, null);
-    }
-
+    public void printGame(Integer gameId) {printGame(gameId, null);}
     public void clear() {
         try {
             server.clearDatabase();
@@ -447,57 +460,31 @@ public class ChessClient {
             System.out.println(e.getMessage());
         }
     }
-
     public String showGameData(Integer visibleID, GameData gameData) {
         String out = "";
         String whiteUser = gameData.getWhiteUsername();
         String blackUser = gameData.getBlackUsername();
-        if (whiteUser == null) {
-            whiteUser = "None";
-        }
-        if (blackUser == null) {
-            blackUser = "None";
-        }
-        out += "Game ID: " + visibleID + "\nGame Name: " + gameData.getGameName() + "\n" +
-                "\tWhite Player: " + whiteUser + "\n" +
-                "\tBlack Player: " + blackUser + "\n";
+        if (whiteUser == null) {whiteUser = "None";}
+        if (blackUser == null) {blackUser = "None";}
+        out += "Game ID: " + visibleID + "\nGame Name: " + gameData.getGameName() + "\n" + "\tWhite Player: " + whiteUser + "\n" + "\tBlack Player: " + blackUser + "\n";
         return out;
     }
-
     public void resigningCheck() {
-        if (checkingResign) {
-            throw new InvalidParameters("Invalid input. Are you sure you want to resign? (yes/no)");
-        }
+        if (checkingResign) {throw new InvalidParameters("Invalid input. Are you sure you want to resign? (yes/no)");}
     }
-
     public void isLoggedIn() {
-        if (gameState != GameState.LOGGED_IN) {
-            throw new UnauthorizedException("You must be logged in to do that action");
-        }
+        if (gameState != GameState.LOGGED_IN) {throw new UnauthorizedException("You must be logged in to do that action");}
     }
-
     public void isLoggedOut() {
-        if (gameState != GameState.LOGGED_OUT) {
-            throw new UnauthorizedException("Action is not accessible while logged in.");
-        }
+        if (gameState != GameState.LOGGED_OUT) {throw new UnauthorizedException("Action is not accessible while logged in.");}
     }
-
     public void isPlayingGame() {
-        if (gameState != GameState.IN_GAME) {
-            throw new UnauthorizedException("Action is only accessible while playing");
-        }
+        if (gameState != GameState.IN_GAME) {throw new UnauthorizedException("Action is only accessible while playing");}
     }
-
     public void isInGame() {
-        if (gameState != GameState.IN_GAME && gameState != GameState.OBSERVING) {
-            throw new UnauthorizedException("Action is only accessible while in game menu");
-        }
+        if (gameState != GameState.IN_GAME && gameState != GameState.OBSERVING) {throw new UnauthorizedException("Action is only accessible while in game menu");}
     }
-
-    public String formatMessage(String msg) {
-        return defaultColors + msg;
-    }
-
+    public String formatMessage(String msg) {return defaultColors + msg;}
     public String errorJsonToString(String json) {
         Map<String, String> map  = new Gson().fromJson(json, Map.class);
         if (map.get("message") != null) {
