@@ -21,7 +21,6 @@ import java.util.Map;
 public class Server {
     private HandlerClass handler;
     private WebSocketHandler webSocketHandler;
-    //private LocalDataStorage dataStorage = new LocalDataStorage();
 
     private final Javalin javalin;
 
@@ -39,10 +38,11 @@ public class Server {
         javalin.post("/game", this::createGame);
         javalin.put("/game", this::joinGame);
         javalin.delete("/game", this::leaveGame);
+        //javalin.ws("/ws", webSocketHandler);
         javalin.ws("/ws", ws -> {
-            ws.onConnect(webSocketHandler);
-            ws.onMessage(webSocketHandler);
-            ws.onClose(webSocketHandler);
+            ws.onConnect(webSocketHandler::handleConnect);
+            ws.onMessage(webSocketHandler::handleMessage);
+            ws.onClose(webSocketHandler::handleClose);
         });
 
     }

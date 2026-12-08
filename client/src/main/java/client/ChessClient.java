@@ -334,6 +334,9 @@ public class ChessClient {
 
         ArrayList<ChessMove> validMoves = (ArrayList<ChessMove>) getValidMoves(getGameData(currentGameId), startPos);
         ChessMove chessMove = null;
+        if (getGameData(currentGameId).getGame().getBoard().getPiece(startPos) == null) {
+            throw new InvalidParameters("Invalid move, there is no piece at that position");
+        }
         for (ChessMove move : validMoves) {
             if (move.getEndPosition().equals(endPos)) {
                 chessMove = new ChessMove(move);
