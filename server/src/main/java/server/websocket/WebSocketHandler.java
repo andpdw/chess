@@ -122,9 +122,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             } else if (teamInCheck != null) {
                 String msg;
                 if (teamInCheck == ChessGame.TeamColor.WHITE) {
-                    msg = "WHITE";
+                    msg = handler.getTeamUsername(userGameCommand.getGameID(), teamInCheck) + " WHITE";
                 } else {
-                    msg = "BLACK";
+                    msg = handler.getTeamUsername(userGameCommand.getGameID(), teamInCheck) + " BLACK";
                 }
                 msg += " is in check.";
                 ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID(), msg);

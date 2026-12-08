@@ -63,7 +63,7 @@ public class ChessClient {
                 } else if (command.equals("no")) {resignFalse();
                 } else if (command.equals("moves")) {showValidMoves(params);
                 } else if (command.equals("help")) {help();
-                } else if (command.equals("q") || command.equals("r") ||command.equals("k") || command.equals("b")) {getPromotion(params);
+                } else if (command.equals("q") || command.equals("r") ||command.equals("k") || command.equals("b")) {getPromotion(command);
                 } else if (command.equals("quit")) {break;
                 } else {System.out.println("Unknown command, please try again or type \"help\" for more options");
                 }
@@ -334,10 +334,12 @@ public class ChessClient {
             throw new InvalidParameters("Invalid move, there is no piece at that position");
         }
         int numOfValid = 0;
+        ChessMove validMove = null;
         for (ChessMove move : validMoves) {
             if (move.getEndPosition().equals(endPos)) {
                 chessMove = new ChessMove(move);
                 numOfValid += 1;
+                validMove = move;
             }
         }
         if (chessMove == null) {throw new InvalidParameters("The piece at " + params[0] + " can not move to " + params[1] + " please try again");}
@@ -346,6 +348,8 @@ public class ChessClient {
             this.endPos = endPos;
             System.out.println("What piece would you like to promote to? (q, k, r, b)");
             gettingPromotion = true;
+        } else {
+            ws.move(currentGameId, authToken, validMove);
         }
     }
     public ChessMove getPromotion(String... params) {
@@ -422,13 +426,17 @@ public class ChessClient {
     }
 
     public ChessPosition getChessPosition(String coordinate) {
-        Integer col = colMappings.get(coordinate.charAt(0));
-        int row = coordinate.charAt(1) - '0';
-        ChessPosition chessPosition = new ChessPosition(row, col);
-        if (!chessPosition.inBounds()) {
+        try {
+            Integer col = colMappings.get(coordinate.charAt(0));
+            int row = coordinate.charAt(1) - '0';
+            ChessPosition chessPosition = new ChessPosition(row, col);
+            if (!chessPosition.inBounds()) {
+                return null;
+            }
+            return chessPosition;
+        } catch (Exception e) {
             return null;
         }
-        return chessPosition;
     }
     public Integer convertId(Integer publicGameId) {return gameIdMapping.get(publicGameId);}
     public GameData getGameData(Integer internalGameId) {

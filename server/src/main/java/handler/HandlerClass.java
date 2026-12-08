@@ -166,6 +166,14 @@ public class HandlerClass {
         }
     }
 
+    public String getTeamUsername(Integer gameId, ChessGame.TeamColor color) {
+        if (color == ChessGame.TeamColor.BLACK) {
+            return service.getGame(gameId).getBlackUsername();
+        } else {
+            return service.getGame(gameId).getWhiteUsername();
+        }
+    }
+
     public Boolean userInGame(String authToken, Integer gameId) {
         try {
             String username = service.getUsername(authToken);
