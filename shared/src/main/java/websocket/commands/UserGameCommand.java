@@ -51,7 +51,6 @@ public class UserGameCommand {
 
     public enum CommandType {
         CONNECT,
-        OBSERVE,
         MAKE_MOVE,
         LEAVE,
         RESIGN
@@ -71,10 +70,6 @@ public class UserGameCommand {
 
     public String getUsername() {
         return username;
-    }
-
-    public String getMsg() {
-        return message;
     }
 
     public ChessMove getMove() {

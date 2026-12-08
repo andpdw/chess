@@ -101,8 +101,17 @@ public class HandlerClass {
             JoinGameData leaveGameData = new JoinGameData(team, gameId);
             service.leaveGame(leaveGameData);
         } catch (ConnectionError e) {
-            throw new ConnectionError(toString());
+            throw new ConnectionError(e.toString());
         };
+    }
+
+    public ChessGame.TeamColor getTeamColor(String authToken, Integer gameId) {
+        try {
+            String username = getUsername(authToken);
+            return service.getTeamColor(username, gameId);
+        } catch (ConnectionError e) {
+            throw new ConnectionError(e.toString());
+        }
     }
 
     public ChessGame.TeamColor inCheck(Integer gameId) {

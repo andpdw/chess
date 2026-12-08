@@ -284,7 +284,6 @@ public class ChessClient {
             }
             JoinGameData joinGameData = new JoinGameData(playerColor, gameID);
             server.joinGame(joinGameData, authToken);
-            //System.out.println("Joining the game");
             ws.connect(authToken, publicGameId, playerColor);
             gameState = GameState.IN_GAME;
             currentGameId = gameID;

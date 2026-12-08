@@ -190,6 +190,9 @@ public class Service {
             if (!Objects.equals(gameData.nextUsername(), dataBase.getAuthData(authToken).getUsername())) {
                 throw new InvalidMoveException("It is the other teams turn");
             }
+            if (chessGame.getBoard().getPiece(chessMove.getStartPosition()) == null) {
+                throw new InvalidMoveException("There is no piece at the starting position");
+            }
 
             ChessGame.TeamColor movingTeam = chessGame.getTeamTurn();
             chessGame.makeMove(chessMove);
