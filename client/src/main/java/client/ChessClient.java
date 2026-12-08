@@ -362,11 +362,9 @@ public class ChessClient {
             case "b": promotion = ChessPiece.PieceType.BISHOP;
             case "r": promotion = ChessPiece.PieceType.ROOK;
         }
-
         if (promotion == null) {
             throw new InvalidParameters("That is not a valid piece try again");
         }
-
         for (ChessMove move : validMoves) {
             if (move.getStartPosition().equals(startPos) && move.getEndPosition().equals(endPos) && move.getPromotionPiece().equals(promotion)) {
                 ws.move(currentGameId, authToken, move);
@@ -379,13 +377,11 @@ public class ChessClient {
         }
         throw new InvalidParameters("Could not find a piece");
     }
-
     public void resign() {
         isPlayingGame();
         System.out.println(formatMessage("Are you sure you want to resign? (yes/no)"));
         checkingResign = true;
     }
-
     public void resignTrue() {
         isPlayingGame();
         if (checkingResign == false) {
@@ -394,7 +390,6 @@ public class ChessClient {
         ws.resign(authToken, currentGameId, username);
         checkingResign = false;
     }
-
     public void resignFalse() {
         isPlayingGame();
         if (checkingResign == false) {
@@ -403,11 +398,9 @@ public class ChessClient {
         System.out.println(formatMessage("Continuing with normal gameplay"));
         checkingResign = false;
     }
-
     public void setGameOver(String gameStatus) {
         currentGameStatus = gameStatus;
     }
-
     public void showValidMoves(String... params) {
         resigningCheck();
         isInGame();
@@ -419,12 +412,10 @@ public class ChessClient {
         Collection<ChessMove> validMoves = getValidMoves(getGameData(currentGameId), position);
         printGame(currentGameId, validMoves);
     }
-
     public Collection<ChessMove> getValidMoves(GameData gameData, ChessPosition startPos) {
         ChessGame chessGame = gameData.getGame();
         return chessGame.validMoves(startPos);
     }
-
     public ChessPosition getChessPosition(String coordinate) {
         try {
             Integer col = colMappings.get(coordinate.charAt(0));
@@ -474,7 +465,8 @@ public class ChessClient {
         String blackUser = gameData.getBlackUsername();
         if (whiteUser == null) {whiteUser = "None";}
         if (blackUser == null) {blackUser = "None";}
-        out += "Game ID: " + visibleID + "\nGame Name: " + gameData.getGameName() + "\n" + "\tWhite Player: " + whiteUser + "\n" + "\tBlack Player: " + blackUser + "\n";
+        out += "Game ID: " + visibleID + "\nGame Name: " + gameData.getGameName() + "\n" +
+                "\tWhite Player: " + whiteUser + "\n" + "\tBlack Player: " + blackUser + "\n";
         return out;
     }
     public void resigningCheck() {
@@ -490,7 +482,8 @@ public class ChessClient {
         if (gameState != GameState.IN_GAME) {throw new UnauthorizedException("Action is only accessible while playing");}
     }
     public void isInGame() {
-        if (gameState != GameState.IN_GAME && gameState != GameState.OBSERVING) {throw new UnauthorizedException("Action is only accessible while in game menu");}
+        if (gameState != GameState.IN_GAME && gameState != GameState.OBSERVING) {
+            throw new UnauthorizedException("Action is only accessible while in game menu");}
     }
     public String formatMessage(String msg) {return defaultColors + msg;}
     public String errorJsonToString(String json) {
