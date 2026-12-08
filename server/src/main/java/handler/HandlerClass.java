@@ -14,6 +14,7 @@ import service.BadRequestException;
 import service.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 public class HandlerClass {
     private Service service;
@@ -153,6 +154,20 @@ public class HandlerClass {
         } catch (Exception e) {
             System.out.println(e.getMessage());
             return null;
+        }
+    }
+
+    public Boolean userInGame(String authToken, Integer gameId) {
+        try {
+            String username = service.getUsername(authToken);
+            GameData game = service.getGame(gameId);
+            if ((Objects.equals(game.getBlackUsername(), username) || Objects.equals(game.getWhiteUsername(), username)) && username != null) {
+                return true;
+            } else {
+                return false;
+            }
+        } catch (BadRequestException e) {
+            throw new BadRequestException(e.getMessage());
         }
     }
 }

@@ -9,6 +9,7 @@ import dataaccess.sql.DatabaseStorage;
 import handler.UnauthorizedException;
 import model.*;
 import org.mindrot.jbcrypt.BCrypt;
+import server.websocket.Connection;
 
 import java.util.List;
 import java.util.Objects;
@@ -169,6 +170,14 @@ public class Service {
             } else {
                 return null;
             }
+        } catch (ConnectionError e) {
+            throw new ConnectionError(e.toString());
+        }
+    }
+
+    public GameData getGame(Integer gameId) {
+        try {
+            return dataBase.getGameData(gameId);
         } catch (ConnectionError e) {
             throw new ConnectionError(e.toString());
         }

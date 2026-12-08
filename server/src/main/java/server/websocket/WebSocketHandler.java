@@ -13,6 +13,8 @@ import service.BadRequestException;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
+import java.util.Objects;
+
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
     private ConnectionManager connections;
@@ -33,8 +35,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         var connection = new SessionConnection(ctx.session);
         if (userGameCommand.getCommandType() == UserGameCommand.CommandType.CONNECT) {
             join(connection, userGameCommand);
-        } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.OBSERVE) {
-            observe(connection, userGameCommand.getGameID(), userGameCommand.getMsg());
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
             makeMove(connection, userGameCommand);
         } else if (userGameCommand.getCommandType() == UserGameCommand.CommandType.LEAVE) {
@@ -52,26 +52,32 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void join(Connection connection, UserGameCommand userGameCommand) {
         try {
             checkAuthorized(userGameCommand.getAuthToken());
-            JoinGameData joinGameData = new JoinGameData(userGameCommand.getMsg(), userGameCommand.getGameID());
-            handler.joinGame(userGameCommand.getAuthToken(), joinGameData);
-            connections.add(connection, userGameCommand.getGameID());
+            //JoinGameData joinGameData = new JoinGameData(userGameCommand.getMsg(), userGameCommand.getGameID());
+            //handler.joinGame(userGameCommand.getAuthToken(), joinGameData);
+            if (!handler.userInGame(userGameCommand.getAuthToken(), userGameCommand.getGameID())) {
+                observe(connection, userGameCommand);
+            } else {
+                connections.add(connection, userGameCommand.getGameID());
 
-            String notificationMsg = handler.getUsername(userGameCommand.getAuthToken()) + " joined the game.";
-            ServerMessage broadcastServerMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notificationMsg);
-            ServerMessage loadGameServerMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
-            connections.broadcastGame(userGameCommand.getGameID(), broadcastServerMessage, connection);
-            connections.sendToConnection(connection, loadGameServerMessage);
-
+                String notificationMsg = handler.getUsername(userGameCommand.getAuthToken()) + " joined the game.";
+                ServerMessage broadcastServerMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notificationMsg);
+                ServerMessage loadGameServerMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
+                connections.broadcastGame(userGameCommand.getGameID(), broadcastServerMessage, connection);
+                connections.sendToConnection(connection, loadGameServerMessage);
+            }
         } catch (Exception e) {
             sendError(connection, e.getMessage());
         }
     }
 
-    private void observe(Connection connection, Integer gameId, String msg) {
-        connections.add(connection, gameId);
-        System.out.println(msg);
-        ServerMessage serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg);
-        connections.broadcastGame(gameId, serverMessage);
+    private void observe(Connection connection, UserGameCommand userGameCommand) {
+        connections.add(connection, userGameCommand.getGameID());
+
+        String notificationMsg = handler.getUsername(userGameCommand.getAuthToken()) + " joined the game.";
+        ServerMessage broadcastMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, notificationMsg);
+        ServerMessage loadGameMessage = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, userGameCommand.getGameID());
+        connections.broadcastGame(userGameCommand.getGameID(), broadcastMessage, connection);
+        connections.sendToConnection(connection, loadGameMessage);
     }
 
     private void leave(Connection connection, UserGameCommand userGameCommand) {

@@ -32,6 +32,6 @@ public class JoinGameData {
     }
 
     public boolean validData() {
-        return gameID > 0 && (Objects.equals(playerColor, "WHITE") || Objects.equals(playerColor, "BLACK") || Objects.equals(playerColor, null));
+        return gameID > 0 && (Objects.equals(playerColor, "WHITE") || Objects.equals(playerColor, "BLACK"));
     }
 }

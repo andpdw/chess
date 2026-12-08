@@ -282,10 +282,10 @@ public class ChessClient {
             } else {
                 throw new InvalidParameters("Invalid team color, please try again");
             }
-            //JoinGameData joinGameData = new JoinGameData(playerColor, gameID);
+            JoinGameData joinGameData = new JoinGameData(playerColor, gameID);
+            server.joinGame(joinGameData, authToken);
             //System.out.println("Joining the game");
             ws.connect(authToken, publicGameId, playerColor);
-            //server.joinGame(joinGameData, authToken);
             gameState = GameState.IN_GAME;
             currentGameId = gameID;
         } catch (ResponseException e) {
