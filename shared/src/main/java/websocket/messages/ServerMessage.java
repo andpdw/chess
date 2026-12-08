@@ -11,7 +11,7 @@ import java.util.Objects;
  * methods.
  */
 public class ServerMessage {
-    private static Gson GSON = new Gson();
+    private static Gson gson = new Gson();
     ServerMessageType serverMessageType;
     String message;
     String errorMessage;
@@ -75,13 +75,9 @@ public class ServerMessage {
         return game;
     }
 
-    public Boolean gameOver() {
-        return endGame;
-    }
-
     @Override
     public String toString() {
-        return GSON.toJson(this);
+        return gson.toJson(this);
     }
 
     @Override

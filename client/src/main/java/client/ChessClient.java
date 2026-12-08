@@ -23,23 +23,9 @@ public class ChessClient {
     private Integer currentGameId = null;
     private Boolean checkingResign = false;
     private String currentGameStatus = null;
-    private final Map<Character, Integer> colMappings = new HashMap<>(Map.of(
-            'a', 1,
-            'b', 2,
-            'c', 3,
-            'd', 4,
-            'e', 5,
-            'f', 6,
-            'g', 7,
-            'h', 8
-    ));
+    private final Map<Character, Integer> colMappings = new HashMap<>(Map.of('a', 1, 'b', 2, 'c', 3, 'd', 4, 'e', 5, 'f', 6, 'g', 7, 'h', 8));
 
-    public enum GameState {
-        LOGGED_OUT,
-        LOGGED_IN,
-        IN_GAME,
-        OBSERVING
-    }
+    public enum GameState {LOGGED_OUT, LOGGED_IN, IN_GAME, OBSERVING}
 
     public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
@@ -53,54 +39,34 @@ public class ChessClient {
     public void run() {
         System.out.print(defaultColors);
         System.out.println("Welcome to my chess game! Sign in or register to start, or type \"help\" for more options.");
-
         Scanner scanner  = new Scanner(System.in);
         var line = "";
         while (!line.equals("quit")) {
-
             line = scanner.nextLine();
             String[] input = line.toLowerCase().split(" ");
             String[] params = Arrays.copyOfRange(input, 1, input.length);
             String command = input[0];
-
             try {
                 if (command.equals("clear")) {
                     clear();
                     System.out.println("DB has been cleared");
-                } else if (command.equals("register")) {
-                    register(params);
-                } else if (command.equals("login")) {
-                    login(params);
-                } else if (command.equals("logout")) {
-                    logout();
-                } else if (command.equals("create")) {
-                    createGame(params);
-                } else if (command.equals("list")) {
-                    listGames();
-                } else if (command.equals("join")) {
-                    joinGame(params);
-                } else if (command.equals("observe")) {
-                    observeGame(params);
-                } else if (command.equals("move")) {
-                    makeMove(params);
-                } else if (command.equals("leave")) {
-                    leave();
-                } else if (command.equals("redraw")) {
-                    redraw();
-                } else if (command.equals("resign")) {
-                    resign();
-                } else if (command.equals("yes")) {
-                    resignTrue();
-                } else if (command.equals("no")) {
-                    resignFalse();
-                } else if (command.equals("moves")) {
-                    showValidMoves(params);
-                } else if (command.equals("help")) {
-                    help();
-                } else if (command.equals("quit")) {
-                    break;
-                } else {
-                    System.out.println("Unknown command, please try again or type \"help\" for more options");
+                } else if (command.equals("register")) {register(params);
+                } else if (command.equals("login")) {login(params);
+                } else if (command.equals("logout")) {logout();
+                } else if (command.equals("create")) {createGame(params);
+                } else if (command.equals("list")) {listGames();
+                } else if (command.equals("join")) {joinGame(params);
+                } else if (command.equals("observe")) {observeGame(params);
+                } else if (command.equals("move")) {makeMove(params);
+                } else if (command.equals("leave")) {leave();
+                } else if (command.equals("redraw")) {redraw();
+                } else if (command.equals("resign")) {resign();
+                } else if (command.equals("yes")) {resignTrue();
+                } else if (command.equals("no")) {resignFalse();
+                } else if (command.equals("moves")) {showValidMoves(params);
+                } else if (command.equals("help")) {help();
+                } else if (command.equals("quit")) {break;
+                } else {System.out.println("Unknown command, please try again or type \"help\" for more options");
                 }
             } catch (Exception e) {
                 System.out.println(e.getMessage());

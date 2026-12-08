@@ -111,12 +111,7 @@ public class BoardOutput {
                     ChessPiece piece = gameData.getGame().getBoard().getPiece(pos);
                     boolean valid = false;
                     if (showValidMoves) {
-                        for (ChessMove move : validMoves) {
-                            if (move.getEndPosition().equals(pos)) {
-                                valid = true;
-                                break;
-                            }
-                        }
+                        valid = isValid(validMoves, pos);
                     }
                     output.append(setBoardSpace(piece, currentSpace, valid));
                     currentSpace = swapSpace(currentSpace);
@@ -137,5 +132,14 @@ public class BoardOutput {
         output.append("\n");
 
         return output.toString();
+    }
+
+    public Boolean isValid(Collection<ChessMove> validMoves, ChessPosition startPos) {
+        for (ChessMove move : validMoves) {
+            if (move.getEndPosition().equals(startPos)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
